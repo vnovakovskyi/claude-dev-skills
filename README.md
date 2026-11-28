@@ -78,7 +78,7 @@ Want a change before it is released? See
 | Command | What it does | Writes |
 |---|---|---|
 | `/dev-skills:investigate` | Works out the task — a ticket, a request in the chat, an idea, a problem — before its code is looked at, starting from what earlier cases already found. | `investigation.md` and `case.md` in a case |
-| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the folder you started Claude in when you ask |
+| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the knowledge base when you ask |
 | `/dev-skills:plan` | Turns the investigation and the code research into a scoped plan, split into small phases with success criteria. | `plan.md` in the case |
 | `/dev-skills:implement` | Implements one phase of the plan on its own branch, in a worktree of its own so parallel sessions never collide, keeps the branch up to date with the base, runs its checks, hands off to `pr` when you agree, and pauses for your verification. | code |
 | `/dev-skills:architecture` | Optional. Documents, reviews, or proposes an architecture. | `architecture.md` in a case |
@@ -117,10 +117,11 @@ To understand the existing code, ask `research-codebase` about it at any point:
 /dev-skills:research-codebase <question about the code>
 ```
 
-It answers in the chat with the files and lines to look at, and changes nothing.
-Add `save` to keep the answer in `docs/codebase/` of the knowledge base, where
-`investigate` and `plan` read it later. It never lands in the repository's
-changes.
+It answers in the chat with the files and lines to look at. It changes nothing
+in your checkout: it fetches, and reads the code in a temporary worktree that
+it removes. Add `save` to keep the answer in `docs/codebase/` of the knowledge
+base, where `investigate` and `plan` read it later. It never lands in the
+repository's changes.
 
 The knowledge base is a `docs/` folder next to your repositories. When you
 have more than one — say, work and private — list them in

@@ -9,7 +9,7 @@ investigate → research-codebase → plan → implement → pr
 The workflow uses a **soft, conversational gate** — no hook, no marker files in
 the normal flow. The discipline lives in the skills themselves:
 
-- `plan` produces a **phased plan** in the active case's `plan.md`. Each phase has its own
+- `plan` produces a **phased plan** in the case's `plan.md`. Each phase has its own
   **Automated** and **Manual** success-criteria checkboxes (manual ones split
   into "before merge", "after merge" — in the environment the merge deploys
   to — and "after rollout"), its dependencies, its outward
@@ -78,16 +78,21 @@ you are ready for the next phase.
 You can run several sessions at once, each on its own task. They never get in
 each other's way:
 
-- **Code.** `implement` never switches the branch of an existing checkout.
-  Each task gets its own git worktree — one more working folder of the same
-  clone — next to the clone (`mono-fs-2136` next to `mono`), on a new branch
-  from the latest `origin/<base>`. A session that already runs in a worktree
-  made for the task works there. When a phase's pull request is merged,
-  `implement` offers to remove its worktree.
+- **Code.** `implement` never switches the branch of a checkout another
+  session may be using. Each task gets one git worktree — one more working
+  folder of the same clone — next to the clone (`mono-fs-2136` next to
+  `mono`); every phase of the task gets a new branch in it from the latest
+  `origin/<base>`. A session that already runs in a worktree made for the task
+  works there. A branch still checked out in the shared clone from earlier is
+  left alone until you say how to go on. When the task's last pull request is
+  merged, `implement` offers to remove its worktree.
 - **A fresh base.** At the start of every run on an existing branch, and in
-  `pr` before every push, the branch takes in what the base gained since: a
-  rebase while it was never pushed, a merge once it was, so nothing needs a
-  force-push. A conflict that cannot be resolved cleanly stops the run and is
+  `pr` before every push, the branch first takes in what its own remote branch
+  gained (a suggestion applied on GitHub), then what the base gained: a rebase
+  while it was never pushed, a merge once it was — on whichever remote it was
+  pushed to, a fork included — so nothing needs a force-push. A stacked branch
+  follows the branch below it. Uncommitted changes that are not the change's
+  own, and a conflict that cannot be resolved cleanly, stop the run and are
   shown to you.
 - **The case.** Each session finds its case by its branch, not by a shared
   pointer (see "The knowledge base" below).
@@ -106,8 +111,10 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It is read-only. It answers in the chat, backs every statement with a file and
-line, and says what it could not confirm. It describes the code without
+It changes no code and no checkout: it fetches, and reads the latest code in a
+temporary worktree that it removes afterwards, or your checkout in place when
+the question is about your own work. It answers in the chat, backs every
+statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
 it, and it gives that judgement in a section of its own, apart from the facts.

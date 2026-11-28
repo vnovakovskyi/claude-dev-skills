@@ -83,18 +83,24 @@ To see which version you have installed, run `claude plugin list`.
 - **Breaking:** phase-gate approves branches, not a single active case.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
-  lands on. The gate finds the knowledge base through the registry, and turns
-  on with a `.claude-phase-gate` next to the knowledge base as well as in the
-  folder Claude was started in.
-- `implement` starts every phase in a worktree of its own, next to the clone,
-  on a new branch from the latest `origin/<base>`, and never switches the
-  branch of an existing checkout, so parallel sessions do not collide. It
-  continues a phase in that branch's worktree and offers to remove the
-  worktree once the pull request is merged.
-- `implement` and `pr` keep the branch up to date with its base: at the start
-  of every run on an existing branch and before every push, they rebase a
-  branch that was never pushed and merge the base into one that was, so no
-  force-push is needed. A conflict they cannot resolve cleanly stops the run.
+  lands on. The gate finds the knowledge base the way the skills do (the
+  registry, then an upward search for `docs/INDEX.md`, with symlinks
+  resolved), turns on with a `.claude-phase-gate` next to the knowledge base as
+  well as in the folder Claude was started in, and allows a shell write from
+  the folder that holds the repositories when one of them is on an approved
+  branch. A file named `.approved` is never written by Claude.
+- `implement` gives every task one worktree, next to the clone, and starts
+  each phase on a new branch in it from the latest `origin/<base>`. It never
+  switches the branch of a checkout another session may be using, so parallel
+  sessions do not collide, and offers to remove the worktree once the task's
+  last pull request is merged.
+- `implement` and `pr` keep the branch up to date: at the start of every run
+  on an existing branch and before every push, they take in the branch's own
+  remote commits, then the base — a rebase while the branch was never pushed,
+  a merge once it was, on whichever remote it lives, a fork included — so no
+  force-push is needed. Stacked branches follow the branch below them.
+  Uncommitted changes that are not the change's own, and a conflict they
+  cannot resolve cleanly, stop the run.
   The rules live in `plugins/dev-skills/references/git-worktrees.md`.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
@@ -156,7 +162,7 @@ To see which version you have installed, run `claude plugin list`.
   a phase's `Outcome` line in the card stays under about 200 characters, with
   the evidence next to the plan's checkboxes.
 - `research-codebase` saves an answer about how to solve a task into a case as
-  well, so `plan` can start from it without a separate `research` run.
+  well, so `plan` can start from it without a separate `investigate` run.
 - `implement` has one report shape instead of two, written in your language.
 - `review-pr` on a pull request written in the same session hands the code
   review to a subagent that has not seen the work, and does not repeat the

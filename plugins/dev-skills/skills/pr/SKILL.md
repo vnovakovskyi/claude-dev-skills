@@ -53,7 +53,8 @@ was made with.
 - **Claim only what is true.** "How to verify" lists steps a reviewer can run. A
   check you did not run is reported as not run.
 - **What this skill may do, and nothing more:** create a working branch,
-  commit to it, push it, and open or update its pull request — and, on the
+  commit to it, bring it up to date with its base, push it, and open or update
+  its pull request — and, on the
   user's yes, fork the repository when they cannot push to it (Step 4).
 - **Never merge. Only the user merges.** Don't merge the pull request, don't
   enable auto-merge, don't add it to a merge queue, and don't merge or push the
@@ -90,7 +91,7 @@ Before changing anything, find out:
   knowledge-base case if there is one — the one whose card lists this branch
   in `branches`, or else the one "Which case" in
   `../../references/knowledge-base.md` (from this skill's base directory)
-  finds. When the card does not list the branch yet, add it. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
+  finds. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
   `plan*.md`.
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.
@@ -98,7 +99,10 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 ## Step 2 — Branch and commit
 
 1. On the default branch, or on the base itself, create a branch first: a short,
-   descriptive name in the style the repository already uses.
+   descriptive name in the style the repository already uses. When the work
+   belongs to a case whose card does not list this working branch yet, add it
+   to `branches` as `<repo>:<branch>`. Never add the default branch or the
+   base: every session on it would then find this case.
 2. Commit the uncommitted work that belongs to the change. One commit is fine;
    split only where the parts are clearly separate. Code you wrote for the
    change, such as a fix from a review, keeps its comments minimal, as
@@ -109,10 +113,14 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
    attribution lines (see Hard rules).
 4. **Bring the branch up to date with the base** before it is pushed, as "Keep
    the branch up to date" in `../../references/git-worktrees.md` (from this
-   skill's base directory) describes: rebase while the branch was never
-   pushed, merge the base in once it was, and stop at a conflict you cannot
-   resolve cleanly. Do this for an existing pull request too, so that it
-   still merges cleanly.
+   skill's base directory) describes: catch up with the branch's own remote,
+   rebase while the branch was never pushed, merge the base in once it was,
+   and stop at a conflict you cannot resolve cleanly. Do this for an existing
+   pull request too, so that it still merges cleanly. Skip it when the base
+   does not exist on the remote yet: Step 4 creates it. The checkout that
+   holds the user's work for this change is yours to update (see "Which
+   checkouts are yours" there); with other uncommitted changes left in it,
+   ask before you update.
 5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 

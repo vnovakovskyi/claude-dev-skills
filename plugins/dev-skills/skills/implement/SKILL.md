@@ -177,18 +177,21 @@ needs no branch: do its outward actions, asking before each one.
    (a new repository under the user's account, an outward action), access from
    the owners, or someone else's pull request.
 3. **Continue, don't restart, a phase in progress.** When the phase already has
-   a branch whose pull request is open or not created yet, work in that
-   branch's worktree (add one for it when it has none), and bring it up to date
-   with the base as the reference describes ("Keep the branch up to date").
-   When that worktree has uncommitted changes that are not this phase's, stop
-   and ask; never stash or discard them.
-4. **Otherwise create a new branch from the fresh base, in a new worktree.**
-   The base is the branch the plan names for that repository, or else the
-   repository's default branch.
-   - When the session already runs in a worktree made for this task, use it.
-     Otherwise fetch and add a worktree with a new branch from
-     `origin/<base>`, as "A worktree of its own for every task" in the
-     reference describes.
+   a branch whose pull request is open or not created yet, continue it as
+   "Continue an existing branch" in the reference describes, and bring it up
+   to date ("Keep the branch up to date") once its own uncommitted work is
+   committed. When its worktree has uncommitted changes that are not this
+   phase's, stop and ask; never stash or discard them.
+4. **Otherwise create a new branch from the fresh base, in the task's
+   worktree.** The base is the branch the plan names for that repository, or
+   else the repository's default branch. One task has one worktree, as "One
+   worktree per task" in the reference describes:
+   - the session already runs in a worktree made for this task: use it, after
+     the checks the reference names for a worktree the environment made;
+   - the task already has a worktree from an earlier phase: create this
+     phase's branch in it, from the fresh base;
+   - otherwise fetch and add the task's worktree with a new branch from
+     `origin/<base>`.
    - Name the branch for the phase, in the style of the user's recent branches
      in that repository (a personal prefix, a ticket, kebab case). The name
      says what the phase does; a phase number alone is not enough.
@@ -203,8 +206,9 @@ needs no branch: do its outward actions, asking before each one.
    index.
 6. Tell the user the repository, the base and its commit, the branch, and the
    worktree's path.
-7. When an earlier phase's pull request is merged or closed and its worktree
-   has no uncommitted changes, offer to remove that worktree.
+7. When the task's last phase is merged or closed and its worktree has no
+   uncommitted changes, offer to remove the worktree — never the one this
+   session is working in.
 
 ## Implementation process
 

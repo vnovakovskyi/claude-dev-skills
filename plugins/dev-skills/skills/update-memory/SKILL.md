@@ -65,11 +65,11 @@ Text after the mode narrows it: a subject ("the FS-1006 pull request"), a store
   says, but a case is closed with a status, never deleted, two cases are
   merged only on the user's yes, and a memory entry is deleted only where
   `references/optimize.md` allows it.
-- **Nothing secret, nothing personal.** No tokens, passwords, keys, or
-  connection strings, and no personal data from logs or databases. Quote an
-  error text, not the user or the token it carried. What the user tells you
-  about themselves — their role, preferences, circumstances — is not this: it
-  goes to memory (Step 3).
+- **Nothing secret.** No tokens, passwords, keys, or connection strings. Quote
+  an error text, not the token it carried. Data about colleagues, customers, or
+  users is kept when the work needs it, as the knowledge-base reference says.
+  What the user tells you about themselves — their role, preferences,
+  circumstances — goes to memory (Step 3).
 - **Local only.** This skill writes files. It never commits, pushes, posts,
   sends, or comments anywhere, and starts no new work.
 
@@ -126,7 +126,7 @@ Leave out what does not need saving:
 - what the code, the git history, the pull request, or the ticket already
   records;
 - what mattered only inside this conversation;
-- secrets, and personal data from logs or databases.
+- secrets.
 
 `record` saves; it does not tidy. A problem you notice in a store on the way —
 a duplicate, an index line to a missing file, a stale entry that this session
@@ -226,7 +226,7 @@ The skill is complete only when:
 
 - Every item worth keeping is in exactly one store, with links from the others
   where they need them — or, when its write was refused, listed under **Not
-  saved** and kept in the active case's handoff file.
+  saved** and kept in the handoff file of the case the item belongs to.
 - Every edited file has its date updated, and every touched index is rebuilt.
 - Nothing was committed, pushed, or posted, and nothing in the project's notes
   or the instruction files was merged, condensed, or deleted without the

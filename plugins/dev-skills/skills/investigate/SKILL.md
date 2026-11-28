@@ -42,7 +42,8 @@ code, tell the user that `/dev-skills:research-codebase` answers it, and stop.
 - Do **not** jump into architecture.
 - Do **not** create the MVP plan yet.
 - You may create or update files only in the task's knowledge base (see the
-  reference), never inside a repository's tracked files.
+  reference) and, on the user's yes, the registry `~/.claude/dev-skills.json`;
+  never inside a repository's tracked files.
 - Main output is `investigation.md` in the case folder, plus the case's `case.md`.
 
 ## The knowledge base

@@ -52,26 +52,52 @@ expand_home() {
   esac
 }
 
-# The docs root for a path: the registry entry whose "covers" holds it (the
-# longest match wins), else ./docs of the working directory.
+# A path with the symlinks in its existing part resolved, so that /tmp and
+# /private/tmp, or a symlinked home folder, compare equal.
+physical() {
+  local dir="$1" rest="" real
+  while [[ -n "$dir" && "$dir" != "/" && ! -d "$dir" ]]; do
+    rest="/$(basename "$dir")$rest"
+    dir="$(dirname "$dir")"
+  done
+  real="$(cd "${dir:-/}" 2>/dev/null && pwd -P)" || real="$dir"
+  [[ "$real" == "/" ]] && real=""
+  printf '%s%s' "$real" "$rest"
+}
+
+# The docs root for a path, found the way the skills find it: the registry entry
+# whose "path" or "covers" holds it (the longest match wins); else the nearest
+# folder upward with docs/INDEX.md or docs/cases/; else ./docs of the working
+# directory.
 docs_root_for() {
-  local target="$1" best="" bestlen=0 kb cover
+  local target best="" bestlen=0 kb area dir
+  target="$(physical "$1")"
   if [[ -f "$REGISTRY" ]]; then
-    while IFS=$'\t' read -r kb cover; do
-      kb="$(expand_home "$kb")"
-      cover="$(expand_home "$cover")"
-      cover="${cover%/}"
+    while IFS=$'\t' read -r kb area; do
+      kb="$(physical "$(expand_home "${kb%/}")")"
+      area="$(physical "$(expand_home "${area%/}")")"
       case "$target/" in
-        "$cover"/*)
-          if (( ${#cover} > bestlen )); then
-            best="${kb%/}"
-            bestlen=${#cover}
+        "$area"/*)
+          if (( ${#area} > bestlen )); then
+            best="$kb"
+            bestlen=${#area}
           fi
           ;;
       esac
-    done < <(jq -r '.knowledgeBases[]? | .path as $p | .covers[]? | [$p, .] | @tsv' "$REGISTRY" 2>/dev/null || true)
+    done < <(jq -r '.knowledgeBases[]? | .path as $p | ([$p] + (.covers // []))[] | [$p, .] | @tsv' "$REGISTRY" 2>/dev/null || true)
   fi
-  printf '%s' "${best:-$PWD/docs}"
+  if [[ -z "$best" ]]; then
+    dir="$target"
+    [[ -d "$dir" ]] || dir="$(dirname "$dir")"
+    while [[ -n "$dir" && "$dir" != "/" ]]; do
+      if [[ -f "$dir/docs/INDEX.md" || -d "$dir/docs/cases" ]]; then
+        best="$dir/docs"
+        break
+      fi
+      dir="$(dirname "$dir")"
+    done
+  fi
+  printf '%s' "${best:-$(physical "$PWD")/docs}"
 }
 
 # The nearest existing directory of a path, so that git can run there.
@@ -93,23 +119,41 @@ else
   TARGET="$PWD"
   WORK_DIR="$PWD"
 fi
+TARGET="$(physical "$TARGET")"
 DOCS="$(docs_root_for "$TARGET")"
+
+# The approval file belongs to the user. Claude may never write it, whether
+# the gate is on here or not.
+case "$TOOL_NAME" in
+  Write|Edit|MultiEdit|NotebookEdit)
+    if [[ "$(basename "$TARGET")" == ".approved" ]]; then
+      echo "Phase gate: .approved is written by the user only." >&2
+      echo "Ask the user to run: echo <case slug> >> $DOCS/.approved" >&2
+      exit 2
+    fi
+    ;;
+esac
 
 # No marker file = no phase gate here.
 if [[ ! -f ".claude-phase-gate" && ! -f "$(dirname "$DOCS")/.claude-phase-gate" ]]; then
   exit 0
 fi
 
-# "<repo>:<branch>" of the checkout the edit or command lands in, as cards list it.
-current_branch_key() {
-  local branch url repo
-  branch="$(git -C "$WORK_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null)" || return 1
+# "<repo>:<branch>" of the checkout a folder belongs to, as cards list it.
+branch_key() {
+  local dir="$1" branch url repo
+  branch="$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null)" || return 1
   [[ -n "$branch" && "$branch" != "HEAD" ]] || return 1
-  url="$(git -C "$WORK_DIR" remote get-url origin 2>/dev/null)" \
-    || url="$(git -C "$WORK_DIR" rev-parse --show-toplevel 2>/dev/null)" \
+  url="$(git -C "$dir" remote get-url origin 2>/dev/null)" \
+    || url="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" \
     || return 1
   repo="$(basename "$url")"
   printf '%s:%s' "${repo%.git}" "$branch"
+}
+
+# The checkout the edit or command lands in.
+current_branch_key() {
+  branch_key "$WORK_DIR"
 }
 
 card_lists_branch() {
@@ -120,9 +164,10 @@ card_lists_branch() {
   [[ ",$items," == *",$key,"* ]]
 }
 
-approved() {
-  local key slug case_dir
-  key="$(current_branch_key)" || return 1
+# Whether .approved lists a case whose card names this branch, and which has an
+# investigation or code research and a plan.
+key_approved() {
+  local key="$1" slug case_dir
   [[ -f "$DOCS/.approved" ]] || return 1
   while IFS= read -r slug || [[ -n "$slug" ]]; do
     slug="$(printf '%s' "$slug" | tr -d '[:space:]')"
@@ -142,6 +187,23 @@ approved() {
   return 1
 }
 
+approved() {
+  local key dir
+  if key="$(current_branch_key)"; then
+    key_approved "$key"
+    return
+  fi
+  # A shell command run from a folder that is no checkout — the folder that
+  # holds the repositories: approved when a repository right under it is on an
+  # approved branch.
+  [[ -z "$FILE_PATH" ]] || return 1
+  for dir in "$WORK_DIR"/*/; do
+    key="$(branch_key "$dir")" || continue
+    key_approved "$key" && return 0
+  done
+  return 1
+}
+
 relative_path() {
   local path="$1"
   # Claude Code sends absolute paths. Make a path inside the project relative to
@@ -149,11 +211,6 @@ relative_path() {
   path="${path#"$PWD"/}"
   path="${path#"$(pwd -P)"/}"
   printf '%s' "${path#./}"
-}
-
-# The approval file belongs to the user. Writing it is blocked at all times.
-is_approval_path() {
-  [[ "$(basename "$1")" == ".approved" ]]
 }
 
 is_allowed_planning_path() {
@@ -225,13 +282,6 @@ looks_like_writing_bash() {
 }
 
 case "$TOOL_NAME" in
-  Write|Edit|MultiEdit|NotebookEdit)
-    if [[ -n "$FILE_PATH" ]] && is_approval_path "$FILE_PATH"; then
-      echo "Phase gate: .approved is written by the user only." >&2
-      echo "Ask the user to run: echo <case slug> >> $DOCS/.approved" >&2
-      exit 2
-    fi
-    ;;
   Bash)
     if [[ "$COMMAND" == *".approved"* ]] && looks_like_writing_bash "$COMMAND"; then
       echo "Phase gate: .approved is written by the user only." >&2
