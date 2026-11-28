@@ -85,7 +85,8 @@ To see which version you have installed, run `claude plugin list`.
   by Claude, and a repository's own `docs/` is no longer open before approval.
   `tests/gate-test.sh` runs the gate through all of this.
 - `implement` gives every task one worktree, next to the clone, and starts
-  each phase on a new branch in it from the latest `origin/<base>`. It never
+  each phase on a new branch in it from the latest `origin/<base>` (a phase
+  running at the same time as another gets a worktree of its own). It never
   switches the branch of a checkout another session may be using, so parallel
   sessions do not collide, and offers to remove the worktree once the task's
   last pull request is merged.

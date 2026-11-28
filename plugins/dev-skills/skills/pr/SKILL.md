@@ -74,7 +74,8 @@ Before changing anything, find out:
 - whether the base exists on the remote (`git ls-remote --heads origin <base>`).
   A base the user named that is not there yet is created in Step 4;
 - what the pull request will contain: every commit and the whole diff against
-  the base (`git log <base>..HEAD`, `git diff <base>...HEAD`), not only the last
+  the base as it is on the remote (`git fetch origin <base>`, then
+  `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only the last
   commit. For a base that does not exist yet, compare against the default
   branch, which it will be created from;
 - what is uncommitted, and which of it belongs to this change;
@@ -186,7 +187,7 @@ Already run: <check → result>. Not run: <check, and why>.
 7. Without write access to the repository: GitHub opens a pull request only
    from a branch that is already on GitHub, so the branch needs a repository
    the user can push to. Ask the user to choose: a fork under their account
-   (`gh repo fork --remote --remote-name fork`, push to `fork`, then
+   (`gh repo fork --remote --remote-name fork`, push to it with `git push -u fork <branch>`, then
    `gh pr create --repo <owner>/<repo> --head <user>:<branch>`), or asking the
    owners for access. A fork is a new repository: create it only on the user's
    yes.
