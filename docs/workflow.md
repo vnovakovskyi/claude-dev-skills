@@ -84,8 +84,10 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It is read-only. It answers in the chat, backs every statement with a file and
-line, and says what it could not confirm. It describes the code without
+It changes no code and no checkout: it fetches, and reads the latest code in a
+temporary worktree that it removes afterwards, or your checkout in place when
+the question is about your own work. It answers in the chat, backs every
+statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
 it, and it gives that judgement in a section of its own, apart from the facts.

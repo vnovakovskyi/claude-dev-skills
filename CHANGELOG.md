@@ -137,7 +137,7 @@ To see which version you have installed, run `claude plugin list`.
   a phase's `Outcome` line in the card stays under about 200 characters, with
   the evidence next to the plan's checkboxes.
 - `research-codebase` saves an answer about how to solve a task into a case as
-  well, so `plan` can start from it without a separate `research` run.
+  well, so `plan` can start from it without a separate `investigate` run.
 - `implement` has one report shape instead of two, written in your language.
 - `review-pr` on a pull request written in the same session hands the code
   review to a subagent that has not seen the work, and does not repeat the
