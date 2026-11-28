@@ -46,8 +46,9 @@ checkout it lands in is approved:
 
 - the case's card lists that branch in `branches`, as `<repo>:<branch>` —
   `implement` adds it when it creates the branch;
-- the case's folder has an `investigation*.md` or a `codebase*.md` (a case
-  from before `investigate`: a `research*.md`), and a `plan*.md`;
+- the case's folder has an `investigation*.md` or a `codebase*.md`, and a
+  `plan*.md` (a knowledge base from an older version:
+  `/dev-skills:migrate-knowledge-base` first);
 - `.approved` lists the case.
 
 Another branch — another task, or a session that has not started a branch

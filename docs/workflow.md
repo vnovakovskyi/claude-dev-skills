@@ -368,6 +368,29 @@ arithmetic of what it derived, lists the caveats (bots, sampling, one-day
 windows), and ends with the commands to repeat it. When a case covers the
 subject, it is saved as `evidence-<YYYY-MM-DD>-<subject>.md` in that case.
 
+## Migrating the knowledge base
+
+```text
+/dev-skills:migrate-knowledge-base [docs root | all] [check]
+```
+
+A new version of the plugin may change the knowledge-base format: a file
+renamed, a card field added, a pointer file retired. The knowledge base records
+its format in `docs/.version`, and every skill stops on one older than it reads
+and points you here.
+
+`migrate-knowledge-base` reads the format, collects the steps from there to the
+current one — several formats in a row when you skipped versions — and shows
+what each would change before it touches anything. On your yes it archives the
+knowledge base next to it, applies the steps in order, writes the new format
+after each, checks that nothing is left, rebuilds the index, and tells you what
+changed in the skills you use (a renamed command, a new habit). `check` stops
+after the plan; `all` migrates every knowledge base in the registry. It never
+deletes knowledge.
+
+The steps live in
+[plugins/dev-skills/references/kb-migrations.md](../plugins/dev-skills/references/kb-migrations.md).
+
 ## Updating the working memory
 
 When a session ends, what it decided, found, and left open is gone unless it

@@ -86,12 +86,12 @@ that: the problem, the people, the acceptance criteria, the open questions.
    and say which one you took.
 
    In task mode, the questions come from the case: read `case.md` and the
-   latest `investigation*.md` (an older case may have `research*.md` instead),
-   above all its "Questions for the code" and the areas it names. Add the
+   latest `investigation*.md`, above all its "Questions for the code" and the areas it names. Add the
    questions every task asks of the code: is the task already done in part, has
    work on it started, how does the flow it changes work today, and where will
    the change land. When the case already holds code research — a
-   `codebase*.md`, or the code sections of an older `research*.md` — read it,
+   `codebase*.md`, or the code sections of an investigation that was migrated
+   from an older `research.md` (its first line says so) — read it,
    check what changed since the commit it records
    (`git log --oneline <hash>..origin/<default> -- <paths it cites>`), and
    research only what is new or changed.

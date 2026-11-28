@@ -17,6 +17,15 @@ To see which version you have installed, run `claude plugin list`.
 
 ### Added
 
+- `migrate-knowledge-base` brings a knowledge base written by an older version
+  up to the current format, across several versions at once. The knowledge
+  base records its format in `docs/.version` (format 2 with this release; no
+  file means format 1); every skill stops on an older format and points to the
+  migration. It shows every change first, backs the knowledge base up, applies
+  the steps from `references/kb-migrations.md` on the user's yes, and never
+  deletes knowledge. The first migration renames `research*.md` rounds to
+  `investigation*.md`, fills `branches` from the cards' outcomes, retires
+  `docs/.active`, and registers the knowledge base.
 - `research-codebase` is phase 2 of the main line. Run without a question
   after `investigate`, it takes the case's questions for the code and finds
   what the code already has for the task: an existing implementation, work
@@ -48,8 +57,8 @@ To see which version you have installed, run `claude plugin list`.
   into questions for the code and questions for people, and adds the task's
   acceptance criteria. `/dev-skills:research` no longer exists.
 - `plan`, `implement`, `pr`, `architecture`, `data-model`, and the phase gate
-  read `investigation*.md` and `codebase*.md`, and still read `research*.md` in
-  cases written before the change.
+  read `investigation*.md` and `codebase*.md`. A knowledge base with older
+  `research*.md` rounds is moved by `migrate-knowledge-base`.
 - `research-codebase` reads the latest code instead of the local checkout: it
   fetches, and reads `origin/<default>` (or the task's branch) in a temporary
   worktree that it removes afterwards, so a checkout on an old branch, or one

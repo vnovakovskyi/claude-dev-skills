@@ -15,7 +15,7 @@
 #
 # Implementation is approved on a branch when <docs root>/.approved lists a case
 # whose card names that branch in "branches" (as <repo>:<branch>), and the case
-# has an investigation or code research (an older case: research) and a plan.
+# has an investigation or code research and a plan.
 # Several sessions can work at once, each on its own branch. Approve a case
 # yourself, from your terminal:
 #
@@ -135,7 +135,6 @@ approved() {
     card_lists_branch "$case_dir/case.md" "$key" || continue
     compgen -G "$case_dir/investigation*.md" >/dev/null \
       || compgen -G "$case_dir/codebase*.md" >/dev/null \
-      || compgen -G "$case_dir/research*.md" >/dev/null \
       || continue
     compgen -G "$case_dir/plan*.md" >/dev/null || continue
     return 0

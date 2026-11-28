@@ -62,8 +62,7 @@ continue or created, and why. Below, "the case" means
 Before planning, read:
 
 - the case's `case.md`, its latest `investigation*.md`, and its latest
-  `codebase*.md` (an older case has `research*.md` in place of the
-  investigation);
+  `codebase*.md`;
 - `docs/codebase/` notes on the same subject;
 - the case's `architecture.md` and `data-model.md`, when present;
 - other cases the card lists under `related`, and any case the index shows for
@@ -71,8 +70,7 @@ Before planning, read:
 
 The research may live in different places:
 
-- **In the case** (`investigation*.md`, `codebase*.md`, or an older case's
-  `research*.md`): use it. When the task touches existing code and the case
+- **In the case** (`investigation*.md`, `codebase*.md`): use it. When the task touches existing code and the case
   has an investigation but no `codebase*.md`, say so, and recommend
   `/dev-skills:research-codebase` before you plan; go on without it only when
   the user says so.

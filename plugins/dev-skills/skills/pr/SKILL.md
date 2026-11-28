@@ -91,7 +91,7 @@ Before changing anything, find out:
   in `branches`, or else the one "Which case" in
   `../../references/knowledge-base.md` (from this skill's base directory)
   finds. When the card does not list the branch yet, add it. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
-  `plan*.md` (an older case: `research*.md`).
+  `plan*.md`.
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.
 

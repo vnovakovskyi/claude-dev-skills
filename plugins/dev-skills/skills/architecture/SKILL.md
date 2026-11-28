@@ -49,7 +49,7 @@ existing service). Below, "the case" means `docs/cases/<slug>/`.
    - New architecture design, or
    - Existing architecture review.
 2. Read relevant docs:
-   - the case's `case.md`, `investigation*.md`, `codebase*.md`, and `plan*.md` (an older case: `research*.md`), if present.
+   - the case's `case.md`, `investigation*.md`, `codebase*.md`, and `plan*.md`, if present.
    - Existing README/docs.
 3. Inspect source code and infrastructure if this is an existing service.
 4. Identify modules, boundaries, dependencies, external systems, data flows, and runtime/deployment model.
