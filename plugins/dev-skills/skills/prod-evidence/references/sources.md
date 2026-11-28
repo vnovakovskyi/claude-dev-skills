@@ -61,8 +61,9 @@ load balancers and CDNs, often kept as compressed files in object storage.
   values; bots and crawlers can be most of the traffic, so split by user agent
   (a heuristic: names containing bot, crawl, spider, slurp, and the major search
   and AI crawlers, plus HTTP libraries) and say that the split is approximate;
-  health checks and monitoring add steady noise. Addresses and user agents are
-  personal data: count them, never copy them out.
+  health checks and monitoring add steady noise. Count addresses and user
+  agents in bulk rather than copying them out; the lines of the one client or
+  request a question is about may be quoted when the task needs them.
 
 ## The store's own statistics
 

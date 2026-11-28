@@ -114,8 +114,8 @@ To understand the existing code, ask `research-codebase` about it at any point:
 ```
 
 It answers in the chat with the files and lines to look at. It changes nothing
-in your checkout: it fetches, and reads the code in a temporary worktree that
-it removes.
+in your checkout: it fetches, and reads the latest code in a temporary worktree
+that it removes, or your checkout in place when you ask about your own work.
 Add `save` to keep the answer in `docs/codebase/` of the folder you started
 Claude in, where `investigate` and `plan` read it later. It never lands in the repository's
 changes: when that folder is a repository, the skill lists `docs/` in its

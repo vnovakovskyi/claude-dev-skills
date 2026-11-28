@@ -84,9 +84,9 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It changes no code and no checkout: it fetches, and reads the latest code in a
-temporary worktree that it removes afterwards, or your checkout in place when
-the question is about your own work. It answers in the chat, backs every
+It changes no code and no checkout: it fetches, and reads the latest code from
+a temporary worktree, with hooks and filters off, that it removes afterwards, or a checkout in place when the question or the task is about the
+work in it. It answers in the chat, backs every
 statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
@@ -319,8 +319,9 @@ it: from existing metrics, traces, application and load-balancer logs, the
 store's own statistics, or a few read requests to a public endpoint. It only
 reads, keeps the load light, and never writes to a production system. When a
 source needs a sign-in, it tells you the exact command as soon as it knows and
-goes on with what it can reach. Raw logs are reduced to counts and deleted, so
-no personal data is kept.
+goes on with what it can reach. Raw logs are reduced to counts and deleted;
+the lines of the one person or request a question is about may be kept when the
+task needs them.
 
 The answer names the source, query, and time window of every value, shows the
 arithmetic of what it derived, lists the caveats (bots, sampling, one-day

@@ -24,9 +24,10 @@ instruction file.
 - **Copies of other stores.** An entry that repeats a case, a codebase note, or
   the project's notes becomes a pointer to it, or goes when it adds nothing.
 - **What does not belong.** Facts the repository or its history already
-  records, secrets, and personal data copied from logs or databases are
-  deleted. Entries about the user — their role, preferences, and
-  circumstances — stay: that is what memory is for.
+  records, and secrets, are deleted. Data about colleagues, customers, or users
+  that no case or task needs any more goes only on the user's yes. Entries
+  about the user — their role, preferences, and circumstances — stay: that is
+  what memory is for.
 - **Any other deletion** — a stale entry, a plan whose date passed, an entry
   that seems to matter no more — is proposed under **Needs your yes**. The
   memory directory has no history to restore it from.

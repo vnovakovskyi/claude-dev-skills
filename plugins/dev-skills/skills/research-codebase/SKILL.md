@@ -31,7 +31,7 @@ in one of two modes.
 **Pick the mode.**
 
 - Task mode when `$ARGUMENTS` is empty and `docs/.active` names a case with an
-  `investigation*.md` or a `codebase*.md`, or when `$ARGUMENTS` names a case, a ticket, or a task
+  `investigation*.md`, a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a case, a ticket, or a task
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
@@ -49,11 +49,14 @@ that: the problem, the people, the acceptance criteria, the open questions.
   formatters, and build tools that refresh a cache as a side effect (`nx graph`,
   `mvn`, `gradle`). Read a cache that is already there instead. Reading,
   searching, `git log`, `git blame`, `git show`, `git diff`, `git ls-remote`,
-  and read-only `gh` calls are fine. Two more git commands are allowed,
-  because they touch no checkout and no branch: `git fetch`, which writes only
-  inside `.git`, and the temporary worktree of step 4, which adds files only in
-  a temporary folder outside every repository, with hooks off, and which you
-  remove at the end. Never switch branches, pull, or reset in a checkout.
+  and read-only `gh` calls are fine. Two more commands are allowed, because
+  they touch no checkout and no branch: `git fetch`, which writes only inside
+  `.git`, and the temporary worktree of step 4, which checks files out only into
+  a temporary folder outside every repository, with hooks and filters off,
+  keeps a small record under `.git/worktrees/` until you remove it, and which
+  you remove at the end. Never switch branches, pull, or reset in a
+  checkout. Read other checkouts' state with `git --no-optional-locks status`,
+  so that you never take their index lock.
 - **Describe what is, not what should be.** Do not suggest improvements, point
   out code smells, or propose a design unless the user asks for it. Places where
   the code contradicts itself are facts, and they go in their own section of the
@@ -105,8 +108,9 @@ that: the problem, the people, the acceptance criteria, the open questions.
    read-only:
    - the branches: local ones (`git branch`), the remote's
      (`git ls-remote --heads origin`), and the worktrees with their branches
-     and uncommitted changes (`git worktree list`, then `git -C <path> status
-     --short` for the ones that match);
+     and uncommitted changes (`git worktree list`, then
+     `git --no-optional-locks -C <path> status --short` for the ones that
+     match);
    - the history of every branch (`git log --all --oneline -i --grep=<term>`)
      and the stashes (`git stash list`);
    - the pull requests, open, merged, and closed (`gh pr list --state all
@@ -121,19 +125,33 @@ that: the problem, the people, the acceptance criteria, the open questions.
    may sit on an old or unrelated branch, and other sessions may be working in
    it.
    - Pick the state to read: the default branch as it is on the remote
-     (`origin/<default>`); in task mode, the task's branch instead when step 3
-     found one that is still open; in question mode, the branch the user asks
-     about.
-   - **The user's own work.** When the question is about the work in the
-     current checkout, read the checkout in place, uncommitted changes
+     (`origin/<default>`); in task mode, the work step 3 found when it is not
+     merged or closed — its branch (`origin/<branch>`), a pull request's head
+     (`git fetch origin pull/<n>/head`, then `FETCH_HEAD`; this also covers a
+     pull request from a fork), or a stash (read it with `git stash show -p`,
+     on top of the commit it was made on); in question mode, the branch the
+     user asks about.
+   - **Work in a checkout.** When the question or the task is about work in a
+     checkout — the current one, or the task's branch checked out with
+     uncommitted changes — read that checkout in place, uncommitted changes
      included: that work exists nowhere else.
    - Otherwise, when the checkout is already clean at the chosen commit, read
      it in place. When it is not, add a temporary worktree at that commit,
      without a branch, in a folder outside every repository, with the
-     repository's hooks off so that none of them runs:
-     `git -c core.hooksPath=/dev/null worktree add --detach "$(mktemp -d)/<repo>" <the chosen ref>`.
-     Read and search there, and give subagents that path. Remove it when you
-     are done (`git worktree remove <path>`), and say so.
+     repository's hooks off and its attributes read from the empty tree, so
+     that no hook and no filter (Git LFS, git-crypt, a custom smudge) runs:
+
+     ```bash
+     D="$(mktemp -d)"
+     E="$(git -C <repo> hash-object -t tree /dev/null)"
+     git -C <repo> --attr-source="$E" -c core.hooksPath=/dev/null worktree add --detach "$D/<repo>" <the chosen ref>
+     ```
+
+     Git LFS files appear as pointers. `--attr-source` needs git 2.40 or
+     newer; with an older git, read files with `git show <ref>:<path>`
+     instead. Read and search there, and give subagents that path. When you
+     are done, `git -C <repo> worktree remove --force "$D/<repo>"` and delete
+     `$D`, and say so.
    - Note the commit you read and say in the answer which state it describes.
      Paths in the answer are relative to the repository root, so they hold in
      any checkout.
@@ -391,7 +409,8 @@ The skill is complete only when:
 - Every count in the answer was re-run or is labelled as a subagent's count.
 - Judgement, when asked for, sits in "Assessment", apart from the facts.
 - The repositories searched are named when there is more than one, with the
-  commit read, and every temporary worktree was removed.
+  commit read, and every temporary worktree was removed and its folder
+  deleted.
 - Nothing was changed except the case in task mode, `docs/codebase/` on
   request or for a reusable explanation, `docs/.active`, and `docs/INDEX.md` in
   the folder Claude was started in and, when that folder is inside a

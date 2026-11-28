@@ -51,8 +51,9 @@ To see which version you have installed, run `claude plugin list`.
   read `investigation*.md` and `codebase*.md`, and still read `research*.md` in
   cases written before the change.
 - `research-codebase` reads the latest code instead of the local checkout: it
-  fetches, and reads `origin/<default>` (or the task's branch) in a temporary
-  worktree that it removes afterwards, so a checkout on an old branch, or one
+  fetches, and reads `origin/<default>` (or the task's branch, pull request, or
+  stash) in a temporary worktree with hooks and filters off, which it removes
+  afterwards, so a checkout on an old branch, or one
   another session is working in, is never switched or read by mistake. Looking
   for work already started, it also checks the remote's branches, other
   worktrees, and stashes, and searches for the ticket's full key.
