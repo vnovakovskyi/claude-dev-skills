@@ -99,19 +99,20 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 ## Step 2 — Branch and commit
 
 1. On the default branch, or on the base itself, create a branch first: a short,
-   descriptive name in the style the repository already uses. When the work
-   belongs to a case whose card does not list this working branch yet, add it
+   descriptive name in the style the repository already uses.
+2. When the work belongs to a case whose card does not list the working branch
+   yet — the one you just created, or the one the user was already on — add it
    to `branches` as `<repo>:<branch>`. Never add the default branch or the
    base: every session on it would then find this case.
-2. Commit the uncommitted work that belongs to the change. One commit is fine;
+3. Commit the uncommitted work that belongs to the change. One commit is fine;
    split only where the parts are clearly separate. Code you wrote for the
    change, such as a fix from a review, keeps its comments minimal, as
    `../../references/code-comments.md` describes; comments the user wrote stay
    as they are.
-3. Write the message in the repository's style: a short subject that says what
+4. Write the message in the repository's style: a short subject that says what
    the commit does, and a body that says why when the subject does not. No
    attribution lines (see Hard rules).
-4. **Bring the branch up to date with the base** before it is pushed, as "Keep
+5. **Bring the branch up to date with the base** before it is pushed, as "Keep
    the branch up to date" in `../../references/git-worktrees.md` (from this
    skill's base directory) describes: catch up with the branch's own remote,
    rebase while the branch was never pushed, merge the base in once it was,
@@ -121,7 +122,7 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
    holds the user's work for this change is yours to update (see "Which
    checkouts are yours" there); with other uncommitted changes left in it,
    ask before you update.
-5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
+6. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 
 ## Step 3 — Write the description

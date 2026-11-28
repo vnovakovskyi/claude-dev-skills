@@ -61,13 +61,30 @@ physical() {
     dir="$(dirname "$dir")"
   done
   real="$(cd "${dir:-/}" 2>/dev/null && pwd -P)" || real="$dir"
-  [[ "$real" == "/" ]] && real=""
-  printf '%s%s' "$real" "$rest"
+  if [[ "$real" == "/" ]]; then
+    printf '%s' "${rest:-/}"
+  else
+    printf '%s%s' "$real" "$rest"
+  fi
+}
+
+# Whether <dir>/docs is a knowledge base: it has cases/, or an INDEX.md spelled
+# exactly so (a case-insensitive file system also matches a site's index.md),
+# and it is not a folder a repository tracks.
+is_knowledge_base() {
+  local dir="$1"
+  [[ -d "$dir/docs" ]] || return 1
+  [[ -d "$dir/docs/cases" ]] || ls "$dir/docs" 2>/dev/null | grep -qx 'INDEX.md' || return 1
+  if git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+    && [[ -n "$(git -C "$dir" ls-files -- docs 2>/dev/null | head -n 1)" ]]; then
+    return 1
+  fi
+  return 0
 }
 
 # The docs root for a path, found the way the skills find it: the registry entry
 # whose "path" or "covers" holds it (the longest match wins); else the nearest
-# folder upward with docs/INDEX.md or docs/cases/; else ./docs of the working
+# folder upward whose docs/ is a knowledge base; else ./docs of the working
 # directory.
 docs_root_for() {
   local target best="" bestlen=0 kb area dir
@@ -89,8 +106,8 @@ docs_root_for() {
   if [[ -z "$best" ]]; then
     dir="$target"
     [[ -d "$dir" ]] || dir="$(dirname "$dir")"
-    while [[ -n "$dir" && "$dir" != "/" ]]; do
-      if [[ -f "$dir/docs/INDEX.md" || -d "$dir/docs/cases" ]]; then
+    while [[ -n "$dir" && "$dir" != "/" && "$dir" != "." ]]; do
+      if is_knowledge_base "$dir"; then
         best="$dir/docs"
         break
       fi
@@ -188,6 +205,27 @@ key_approved() {
   return 1
 }
 
+# The folder a shell command works in when it starts by entering one:
+# "cd <dir> && …", "cd <dir>; …", or "git -C <dir> …". Empty otherwise.
+command_dir() {
+  local cmd="$1" dir=""
+  if [[ "$cmd" =~ ^[[:space:]]*cd[[:space:]]+(\"[^\"]+\"|\'[^\']+\'|[^[:space:]\;\&\|]+)[[:space:]]*(\&\&|\;) ]]; then
+    dir="${BASH_REMATCH[1]}"
+  elif [[ "$cmd" =~ ^[[:space:]]*git[[:space:]]+-C[[:space:]]+(\"[^\"]+\"|\'[^\']+\'|[^[:space:]\;\&\|]+) ]]; then
+    dir="${BASH_REMATCH[1]}"
+  fi
+  dir="${dir#[\"\']}"
+  dir="${dir%[\"\']}"
+  [[ -n "$dir" ]] || return 1
+  case "$dir" in
+    /*) ;;
+    "~"|"~/"*) dir="$(expand_home "$dir")" ;;
+    *) dir="$PWD/$dir" ;;
+  esac
+  [[ -d "$dir" ]] || return 1
+  printf '%s' "$dir"
+}
+
 approved() {
   local key dir
   if key="$(current_branch_key)"; then
@@ -195,14 +233,12 @@ approved() {
     return
   fi
   # A shell command run from a folder that is no checkout — the folder that
-  # holds the repositories: approved when a repository right under it is on an
-  # approved branch.
+  # holds the repositories — is approved only when it first enters an approved
+  # checkout: "cd repo && …" or "git -C repo …".
   [[ -z "$FILE_PATH" ]] || return 1
-  for dir in "$WORK_DIR"/*/; do
-    key="$(branch_key "$dir")" || continue
-    key_approved "$key" && return 0
-  done
-  return 1
+  dir="$(command_dir "$COMMAND")" || return 1
+  key="$(branch_key "$dir")" || return 1
+  key_approved "$key"
 }
 
 relative_path() {
@@ -238,7 +274,6 @@ is_allowed_planning_path() {
   esac
 
   case "$path" in
-    docs/*) return 0 ;;
     CLAUDE.md) return 0 ;;
     .claude/*) return 0 ;;
     .claude-phase-gate) return 0 ;;
@@ -316,6 +351,7 @@ case "$TOOL_NAME" in
     if looks_like_writing_bash "$COMMAND"; then
       echo "Phase gate blocked a shell command that may modify files before implementation approval." >&2
       echo "Before coding or file-changing shell commands are allowed, complete investigate + plan, and the user runs:" >&2
+      echo "  (from a folder that is not a checkout, start the command with: cd <approved checkout> && …)" >&2
       echo "  echo <case slug> >> $DOCS/.approved" >&2
       echo "Blocked command: $COMMAND" >&2
       exit 2
