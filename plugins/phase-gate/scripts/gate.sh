@@ -11,7 +11,8 @@
 # knowledge base under docs/, but source-code edits are blocked.
 #
 # Implementation is approved for the case named in docs/.active when that case has
-# research and a plan, and docs/.approved holds the same slug. Approve it yourself,
+# an investigation or code research (an older case: research) and a plan, and
+# docs/.approved holds the same slug. Approve it yourself,
 # from your terminal:
 #
 #   echo <case slug> > docs/.approved
@@ -56,7 +57,10 @@ approved() {
     */*|*..*) return 1 ;;
   esac
   case_dir="docs/cases/$active"
-  compgen -G "$case_dir/research*.md" >/dev/null || return 1
+  compgen -G "$case_dir/investigation*.md" >/dev/null \
+    || compgen -G "$case_dir/codebase*.md" >/dev/null \
+    || compgen -G "$case_dir/research*.md" >/dev/null \
+    || return 1
   compgen -G "$case_dir/plan*.md" >/dev/null || return 1
 }
 
@@ -168,7 +172,7 @@ case "$TOOL_NAME" in
     echo "Current phase allows knowledge-base (docs/) changes only." >&2
     echo "Required before coding:" >&2
     echo "  1. docs/.active names the case" >&2
-    echo "  2. docs/cases/<case>/ has research*.md and plan*.md" >&2
+    echo "  2. docs/cases/<case>/ has investigation*.md or codebase*.md, and plan*.md" >&2
     echo "  3. The user runs: echo <case slug> > docs/.approved" >&2
     echo "Blocked path: ${FILE_PATH:-unknown}" >&2
     exit 2
@@ -177,7 +181,7 @@ case "$TOOL_NAME" in
   Bash)
     if looks_like_writing_bash "$COMMAND"; then
       echo "Phase gate blocked a shell command that may modify files before implementation approval." >&2
-      echo "Before coding or file-changing shell commands are allowed, complete research + plan, and the user runs:" >&2
+      echo "Before coding or file-changing shell commands are allowed, complete investigate + plan, and the user runs:" >&2
       echo "  echo <case slug> > docs/.approved" >&2
       echo "Blocked command: $COMMAND" >&2
       exit 2

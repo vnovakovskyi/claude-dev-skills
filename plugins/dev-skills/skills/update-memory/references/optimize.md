@@ -45,7 +45,7 @@ instruction file.
 - **Two cases about one subject:** link them with `related` both ways. Merging
   them into one, which removes a folder, needs the user's yes.
 - **`docs/.active`** names a case that exists and is still open. When it does
-  not, say so; the next `research` run sets it.
+  not, say so; the next `investigate` run sets it.
 - **Codebase notes** whose files or symbols no longer exist: mark the stale
   part, with the date you checked.
 

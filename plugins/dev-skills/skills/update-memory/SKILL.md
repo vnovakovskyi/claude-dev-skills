@@ -116,7 +116,7 @@ compaction included. Collect each of these that happened:
   known.
 
 Then check what is already stored: the skills that ran in this session (`pr`,
-`review-pr`, `research`, …) may have saved part of it, and so may you, earlier
+`review-pr`, `investigate`, …) may have saved part of it, and so may you, earlier
 in this session. Keep only what is new or changed: what is already stored is
 not written again, and not reported as saved.
 
@@ -162,7 +162,7 @@ Collect what is wrong, missing, or settled:
   to the case, not the reasoning, the numbers, or the details. When the project's rules ask
   for more in that line (an id, the evidence), give it.
 - Inside a case, a fact is written once: in the card when it is one of the few
-  that matter, otherwise in `research.md`, which the card links to — not in
+  that matter, otherwise in `investigation.md` or `codebase.md`, which the card links to — not in
   both.
 - A correction that rests on something the case found — "don't propose X
   again, we tried it" — is split. What was tried and what happened is a
