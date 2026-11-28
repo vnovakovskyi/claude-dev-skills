@@ -53,7 +53,8 @@ was made with.
 - **Claim only what is true.** "How to verify" lists steps a reviewer can run. A
   check you did not run is reported as not run.
 - **What this skill may do, and nothing more:** create a working branch,
-  commit to it, push it, and open or update its pull request — and, on the
+  commit to it, bring it up to date with its base, push it, and open or update
+  its pull request — and, on the
   user's yes, fork the repository when they cannot push to it (Step 4).
 - **Never merge. Only the user merges.** Don't merge the pull request, don't
   enable auto-merge, don't add it to a merge queue, and don't merge or push the
@@ -112,10 +113,14 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
    attribution lines (see Hard rules).
 4. **Bring the branch up to date with the base** before it is pushed, as "Keep
    the branch up to date" in `../../references/git-worktrees.md` (from this
-   skill's base directory) describes: rebase while the branch was never
-   pushed, merge the base in once it was, and stop at a conflict you cannot
-   resolve cleanly. Do this for an existing pull request too, so that it
-   still merges cleanly.
+   skill's base directory) describes: catch up with the branch's own remote,
+   rebase while the branch was never pushed, merge the base in once it was,
+   and stop at a conflict you cannot resolve cleanly. Do this for an existing
+   pull request too, so that it still merges cleanly. Skip it when the base
+   does not exist on the remote yet: Step 4 creates it. The checkout that
+   holds the user's work for this change is yours to update (see "Which
+   checkouts are yours" there); with other uncommitted changes left in it,
+   ask before you update.
 5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 

@@ -2,23 +2,39 @@
 
 Several sessions may work at once, each on its own task. They share every
 clone on the machine, so a session that switches the branch of a checkout
-pulls the floor from under any other session working there. Skills that create
-or update a working branch (`implement`, `pr`) follow these rules. Skills reach
-this file as `../../references/git-worktrees.md` from their own base directory.
+another session is working in pulls the floor from under it. Skills that
+create or update a working branch (`implement`, `pr`) follow these rules.
+Skills reach this file as `../../references/git-worktrees.md` from their own
+base directory.
 
 A git worktree is one more working folder of the same clone, with its own
 branch checked out. All worktrees of a clone share its branches and its
 remote-tracking branches (`origin/*`): one `git fetch` updates them for all,
 and changes no files.
 
-## A worktree of its own for every task
+## Which checkouts are yours
 
-- **Never switch the branch of a checkout you did not create for this task.**
-  No `git switch`, `git checkout <branch>`, `git pull`, or `git reset` there.
-  Read it, and work in a worktree of your own.
-- **The session already runs in one.** When the working directory is a linked
-  worktree (`git rev-parse --git-dir` differs from `--git-common-dir`) made for
-  this task — its branch is new, or the case's card lists it — work there.
+- **Yours:** the worktree you created for this task, a worktree the
+  environment created for this session, and the checkout that holds the
+  user's own uncommitted work for this change, when the user asked you to turn
+  that work into a pull request (`pr`).
+- **Not yours:** every other checkout — the shared clone, another task's
+  worktree. Never switch its branch, pull, reset, rebase, or merge in it. Read
+  it, and work in a worktree of your own.
+
+## One worktree per task
+
+- **Is the session already in one?** It is in a linked worktree when
+  `git rev-parse --absolute-git-dir` differs from
+  `git rev-parse --path-format=absolute --git-common-dir` (compare the absolute
+  forms: the plain ones differ in a subfolder of the main clone too). When that
+  worktree was made for this task — its branch is new, or the case's card
+  lists it — work there.
+  - A worktree the environment made for the session may start from an old
+    local branch, under a generated name. Before the first commit, check that
+    it starts at the latest `origin/<base>` (update it as "Keep the branch up
+    to date" says) and give its branch the name the skill asks for
+    (`git branch -m <name>`).
 - **Otherwise add one** from the fresh base:
 
   ```bash
@@ -31,15 +47,25 @@ and changes no files.
   existing folder. When your environment can move the session into a
   worktree, do so; otherwise run every command in it with absolute paths and
   `git -C <path>`.
-- **Continue a branch in its own worktree.** When the branch exists, find its
-  worktree (`git worktree list`) and work there. When it has none, add one for
-  it (`git worktree add <path> <branch>`), never by checking it out in a shared
-  checkout.
+- **The next phase of the same task** gets its new branch in the task's
+  worktree, which is yours: when the worktree has no uncommitted changes,
+  `git -C <path> fetch origin <base>` and
+  `git -C <path> switch -c <branch> origin/<base>`.
+- **Continue an existing branch.** Fetch it first
+  (`git fetch origin <branch>`), so that a branch that exists only on the
+  remote, or that moved there, is known. Then:
+  - it has a worktree of its own (`git worktree list`): work there;
+  - it has none: add one (`git worktree add <path> <branch>`);
+  - it is checked out in a checkout that is not yours (the shared clone, from
+    before this rule): say so and ask the user whether to continue there, or to
+    free it there so that you can add a worktree for it. Never switch that
+    checkout yourself.
 - **Tell the user** the worktree's path, its branch, and the base commit.
-- **Clean up only on a yes.** When a branch's pull request is merged or closed
-  and its worktree has no uncommitted changes, offer to remove it
-  (`git worktree remove <path>`). Never remove a worktree with uncommitted
-  changes, or one another session may be using.
+- **Clean up only on a yes, and never under yourself.** When the task's last
+  pull request is merged or closed and its worktree has no uncommitted
+  changes, offer to remove it (`git worktree remove <path>`). Never offer to
+  remove the worktree the session is working in, or one another session may be
+  using.
 
 ## Keep the branch up to date with its base
 
@@ -47,23 +73,45 @@ The base moves while you work. A branch that falls behind conflicts when its
 pull request is opened, and its checks prove less.
 
 **When:** at the start of every run on an existing branch, before a branch is
-pushed, and before a pull request is opened or updated.
+pushed, and before a pull request is opened or updated. Skip it while the base
+does not exist on the remote yet (a base `pr` is about to create).
 
-1. `git fetch origin <base>`, then count what the branch lacks:
-   `git rev-list --count HEAD..origin/<base>`. Zero: nothing to do.
-2. Bring it in:
-   - **Never pushed** (`git ls-remote --heads origin <branch>` prints nothing):
-     `git rebase origin/<base>`.
-   - **Already pushed:** `git merge --no-edit origin/<base>`. A rebase would
-     need a force-push, which only the user may ask for.
-   - **Stacked** on another branch whose pull request is not merged yet:
-     update from that branch instead. Once it is merged, update from the base.
-3. **A conflict:** resolve it only when both sides are clear and the
+1. **Know where the branch is pushed.** Its remote is the one its upstream
+   names (`git rev-parse --abbrev-ref <branch>@{upstream}`, the part before
+   the first `/`), else `origin`: a branch on a fork lives on the `fork`
+   remote. It is pushed when `git ls-remote --heads <remote> <branch>` prints a
+   line.
+2. **Catch up with the branch's own remote first.** When it is pushed, fetch
+   it; when the remote has commits the local branch lacks (an applied
+   suggestion, GitHub's "Update branch"), bring them in:
+   `git merge --ff-only <remote>/<branch>`, or, when both sides have new
+   commits, `git merge --no-edit <remote>/<branch>`.
+3. **Start from a clean tree.** Rebase and merge refuse to run over
+   uncommitted changes. Commit the change's own work first (`implement` after
+   the phase's commits, `pr` after Step 2's). When other uncommitted changes
+   remain, stop and ask; offer `--autostash` for the update, and use it only
+   on the user's yes. Never stash on your own.
+4. **Count what the branch lacks:** `git fetch origin <base>`, then
+   `git rev-list --count HEAD..origin/<base>`. For a branch stacked on another
+   branch whose pull request is not merged yet, count against that branch
+   (`<remote>/<lower>`) instead. Zero: nothing to do.
+5. **Bring it in:**
+   - **Never pushed:** `git rebase origin/<base>` (stacked: `git rebase
+     <remote>/<lower>`).
+   - **Already pushed:** `git merge --no-edit origin/<base>` (stacked:
+     `<remote>/<lower>`). A rebase would need a force-push, which only the
+     user may ask for.
+   - **The branch below was squash-merged** (its pull request is merged, and
+     its commits are not in the base as such): before the first push,
+     `git rebase --onto origin/<base> <the lower branch's last commit>` replays
+     only this branch's commits; once pushed, a merge will conflict on every
+     file the lower branch touched, so ask the user before you go on.
+6. **A conflict:** resolve it only when both sides are clear and the
    resolution keeps what each meant; then run the checks that cover the
    conflicted files. Otherwise abort (`git rebase --abort` or
    `git merge --abort`), show the user the conflicting files and the commits on
    both sides, and ask. Never drop one side to make a conflict go away.
-4. When the update changed files the branch touches, run the automated checks
+7. When the update changed files the branch touches, run the automated checks
    again before you push.
-5. Say what happened in one line: how many commits came in, rebase or merge,
-   and the result of the checks.
+8. Say what happened in one line: how many commits came in, from where, rebase
+   or merge, and the result of the checks.
