@@ -27,7 +27,7 @@ knowledge base, Claude's memory, and the project's own notes — in three modes:
 - **optimize** — the request starts with `optimize`: tidy the stores up, as
   `references/optimize.md` describes.
 
-Text after the mode narrows it: a subject ("the FS-1006 pull request"), a store
+Text after the mode narrows it: a subject ("the ABC-123 pull request"), a store
 ("memory"), or one thing to keep ("remember that deploys freeze on Fridays").
 
 ## Hard rules
