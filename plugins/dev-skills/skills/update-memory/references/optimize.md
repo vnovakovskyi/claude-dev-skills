@@ -44,8 +44,11 @@ instruction file.
   details into the case's other files and tighten the summary.
 - **Two cases about one subject:** link them with `related` both ways. Merging
   them into one, which removes a folder, needs the user's yes.
-- **`docs/.active`** names a case that exists and is still open. When it does
-  not, say so; the next `investigate` run sets it.
+- **`branches`** in open cards name branches that still exist
+  (`git ls-remote --heads origin <branch>`, or a local branch). Mark a branch
+  that is gone and whose pull request is merged or closed; remove it only on
+  the user's yes. A leftover `docs/.active` from an older version is no longer
+  read: say so, and delete it on the user's yes.
 - **Codebase notes** whose files or symbols no longer exist: mark the stale
   part, with the date you checked.
 

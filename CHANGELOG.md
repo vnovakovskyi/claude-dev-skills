@@ -58,6 +58,25 @@ To see which version you have installed, run `claude plugin list`.
   worktrees, and stashes, and searches for the ticket's full key.
 - `investigate` writes a later round in a case as what changed since the
   earlier rounds, not as a repeat of them.
+- **Breaking:** the knowledge base belongs to the task, not to the folder
+  Claude was started in. `~/.claude/dev-skills.json` lists your knowledge
+  bases and the folders each one covers; a task uses the one that covers its
+  repository, and is decided again when the conversation moves on to another
+  task. Without a registry entry the skills look upward from the repository
+  for `docs/INDEX.md` and offer to register it, and otherwise ask. Prior work
+  is searched in every registered knowledge base, and every skill names the
+  one it uses.
+- **Breaking:** there is no shared `docs/.active` any more, so parallel
+  sessions no longer overwrite each other's case. A skill takes the case you
+  name, else the one whose card lists the current branch in the new
+  `branches` field (`<repo>:<branch>`, added by `implement` and `pr`), else the
+  one the conversation is about.
+- **Breaking:** phase-gate approves branches, not a single active case.
+  `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
+  and an edit passes when the card of an approved case lists the branch it
+  lands on. The gate finds the knowledge base through the registry, and turns
+  on with a `.claude-phase-gate` next to the knowledge base as well as in the
+  folder Claude was started in.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
 

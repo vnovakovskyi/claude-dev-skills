@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: Main workflow phase 1. Investigate a task before its code is researched or anything is planned — a ticket from an issue tracker, a request written in the chat, an idea, a feature, a problem, or a technical change. Starts from what the knowledge base already knows, and writes the investigation into a case under docs/cases/ of the folder Claude was started in. No implementation.
+description: Main workflow phase 1. Investigate a task before its code is researched or anything is planned — a ticket from an issue tracker, a request written in the chat, an idea, a feature, a problem, or a technical change. Starts from what the knowledge base already knows, and writes the investigation into a case of the task's knowledge base, outside every repository. No implementation.
 argument-hint: <the task in your own words, or a ticket key or link>
 disable-model-invocation: true
 ---
@@ -41,8 +41,8 @@ code, tell the user that `/dev-skills:research-codebase` answers it, and stop.
   that to `research-codebase`, and write down what it should find out.
 - Do **not** jump into architecture.
 - Do **not** create the MVP plan yet.
-- You may create or update files only in the knowledge base: `docs/` of the
-  folder Claude was started in, never inside a repository's tracked files.
+- You may create or update files only in the task's knowledge base (see the
+  reference), never inside a repository's tracked files.
 - Main output is `investigation.md` in the case folder, plus the case's `case.md`.
 
 ## The knowledge base
@@ -70,9 +70,10 @@ the user to paste the ticket's text, and do not guess what it says.
    then the cards and codebase notes that match the request's error texts,
    services, repositories, tickets, and libraries. What was already found or
    fixed elsewhere is the starting point, not a footnote.
-3. **Pick the case.** Continue the matching case when the subject is the same
-   (the same error in another service counts); otherwise create a new one.
-   Write its slug to `docs/.active`. Tell the user which case you continue or
+3. **Pick the knowledge base and the case**, as the reference describes in
+   "Where it lives" and "Which case". Continue the matching case when the
+   subject is the same (the same error in another service counts); otherwise
+   create a new one. Tell the user the docs root, which case you continue or
    created, and why.
 4. Gather the information the task needs: the ticket, the request, the
    project's docs, and outside sources such as documentation, standards, and
@@ -181,8 +182,8 @@ the earlier rounds in "Prior work" and at the top, keep every section, and write
 The investigation is complete only when:
 
 - The knowledge base was searched, and "Prior work" says what it found.
-- `investigation.md` and `case.md` exist in the case folder, `docs/.active`
-  names the case, and the index was rebuilt.
+- `investigation.md` and `case.md` exist in the case folder of the task's
+  knowledge base, and the index was rebuilt.
 - Facts and assumptions are clearly separated.
 - Risks and unknowns are listed, and the unknowns are split into questions for
   the code and questions for people.

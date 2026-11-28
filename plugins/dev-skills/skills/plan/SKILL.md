@@ -31,15 +31,11 @@ If the case holds `architecture.md` or `data-model.md`, read and incorporate the
 ## The knowledge base
 
 Read `../../references/knowledge-base.md` (from this skill's base directory)
-first, and search the knowledge base as it describes. Then pick the case:
-
-1. the case named in `$ARGUMENTS`;
-2. else the one in `docs/.active`, when it is about the same subject;
-3. else a case the index shows for the same subject (reuse before you create);
-4. else create one as the reference describes.
-
-Write its slug to `docs/.active` and tell the user which case you continue or
-created, and why. Below, "the case" means `docs/cases/<that slug>/`.
+first, and search the knowledge base as it describes. Then pick the knowledge
+base and the case as its "Where it lives" and "Which case" describe, or else
+create a case as it describes. Tell the user the docs root, which case you
+continue or created, and why. Below, "the case" means
+`docs/cases/<that slug>/`.
 
 ## Hard rules
 
@@ -331,12 +327,13 @@ This phase produces a plan only. Do **not** write code. End by asking the user
 to review the plan and, when satisfied, to run `/dev-skills:implement` for the
 first phase. Implementation begins only when the user explicitly invokes it.
 
-When the folder Claude was started in has a `.claude-phase-gate` file, the
-`phase-gate` plugin blocks code edits until the user approves. Give them the
+When the folder Claude was started in, or the folder that holds the knowledge
+base, has a `.claude-phase-gate` file, the `phase-gate` plugin blocks code edits
+until the user approves. Give them the
 command to run themselves, and never run it or write the file for them:
 
 ```bash
-echo <case slug> > docs/.approved
+echo <case slug> >> <docs root>/.approved
 ```
 
 At the end of your response, say in a few lines:

@@ -87,10 +87,10 @@ Before changing anything, find out:
   (`.github/PULL_REQUEST_TEMPLATE.md` and its usual variants), and what
   `CONTRIBUTING.md` asks of a pull request;
 - the reason for the work: the conversation, the issue being closed, and the
-  knowledge-base case if there is one — the one in `docs/.active` of the folder
-  Claude was started in, or one whose card names this branch's repository and
-  work (see `../../references/knowledge-base.md` from this skill's base
-  directory). Read its `case.md`, `investigation*.md`, `codebase*.md`, and
+  knowledge-base case if there is one — the one whose card lists this branch
+  in `branches`, or else the one "Which case" in
+  `../../references/knowledge-base.md` (from this skill's base directory)
+  finds. When the card does not list the branch yet, add it. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
   `plan*.md` (an older case: `research*.md`).
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.

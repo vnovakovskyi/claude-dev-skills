@@ -22,8 +22,9 @@ scope expansion.
 ## The knowledge base
 
 Read `../../references/knowledge-base.md` (from this skill's base directory)
-first. The case is the one named in `$ARGUMENTS`, or else the one in
-`docs/.active`; its plan is the newest `plan*.md` in `docs/cases/<slug>/`.
+first. The case is the one its "Which case" finds — named in `$ARGUMENTS`,
+or listing the current branch, or this conversation's; its plan is the newest
+`plan*.md` in `docs/cases/<slug>/`.
 Below, "the plan" means that file, and "the card" means the case's `case.md`.
 
 ## Hard rules
@@ -164,8 +165,8 @@ needs no branch: do its outward actions, asking before each one.
 
 1. **Find the checkout.** The plan's header names the repositories and the
    branch each one was planned against. Find each one's local checkout: the
-   current working directory, or a folder of that name under the folder Claude
-   was started in. Ask when you cannot find it.
+   current working directory, or a folder of that name next to the knowledge
+   base. Ask when you cannot find it.
 2. **Check that the user can push there**
    (`gh repo view <owner>/<repo> --json viewerPermission`). With read access
    only, say so before any work, and ask how the change will get in: a fork
@@ -192,7 +193,10 @@ needs no branch: do its outward actions, asking before each one.
    - When the user wants this phase stacked on an earlier phase that is not
      merged yet, branch from that phase's branch instead, and say that its pull
      request must be merged first.
-6. Tell the user the repository, the base and its commit, and the new branch.
+6. Add the branch to the card's `branches` as `<repo>:<branch>`, so that this
+   session and others find the case by it; set `updated` and rebuild the
+   index.
+7. Tell the user the repository, the base and its commit, and the new branch.
 
 ## Implementation process
 

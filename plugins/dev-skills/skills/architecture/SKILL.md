@@ -30,8 +30,8 @@ This skill can be used in two modes:
 Read `../../references/knowledge-base.md` (from this skill's base directory)
 first, and search the knowledge base as it describes: an earlier review or
 design of the same service is the starting point. The output belongs to a case:
-the one named in `$ARGUMENTS`, else the one in `docs/.active` when the request
-is part of it, else a new case (kind `review` for documenting or reviewing an
+the one the reference's "Which case" finds when the request is part of it, else
+a new case (kind `review` for documenting or reviewing an
 existing service). Below, "the case" means `docs/cases/<slug>/`.
 
 ## Hard rules

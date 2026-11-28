@@ -92,10 +92,13 @@ submitting:
   The first two print `exit=0` and the last two `exit=2`: read-only commands
   (`2>&1`, `/dev/null`, interpreters) and edits under `docs/` pass, while
   file-writing commands and source edits are blocked until approval, and
-  `docs/.approved` is blocked always. To check the approved path, create
-  `docs/.active` and `docs/.approved` holding `c1`, plus
-  `docs/cases/c1/investigation.md` and `docs/cases/c1/plan.md`, and the source edit
-  passes.
+  `docs/.approved` is blocked always. To check the approved path, make `$G` a
+  git repository on a branch, say `feat/x`, with an `origin` remote named
+  `repo`; create `docs/.approved` holding `c1`, plus
+  `docs/cases/c1/case.md` whose frontmatter has `branches: [repo:feat/x]`,
+  `docs/cases/c1/investigation.md`, and `docs/cases/c1/plan.md`. The source
+  edit then passes on `feat/x` and is blocked on any other branch. Set
+  `DEV_SKILLS_REGISTRY` to a test file to check the registry path.
 
 - **Knowledge-base index (`plugins/dev-skills/scripts/reindex.sh`):** run it on
   a scratch `docs/` with a few `cases/*/case.md` cards, including one without
