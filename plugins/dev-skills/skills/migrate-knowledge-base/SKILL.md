@@ -39,14 +39,26 @@ Two things are read, and each decides something else:
 
 - **Ask before you change anything.** Show the whole plan first; apply it only
   on the user's yes. `check` in the arguments stops after the plan.
+- **Mark a run in progress.** Before the first change, write
+  `<docs root>/.migrating`:
+
+  ```text
+  backup: <path of the archive>
+  from-format: <format before this run>
+  from-plugin: <plugin version recorded before this run, or none>
+  started: <date and time>
+  ```
+
+  Remove it only after the report (step 9). A run that finds `.migrating`
+  resumes that run: it keeps that archive and reports from that format and
+  plugin version, not from what `.version` says by now.
 - **Back up first, outside every repository, and never over an older backup.**
-  Before the first change, archive the docs root into
+  Unless `.migrating` names an archive, archive the docs root into
   `~/.claude/dev-skills/backups/` as
-  `<parent folder name>-docs-format<from>-<YYYYMMDD-HHMMSS>.tar.gz`
-  (`tar -czf <archive> -C <parent> <docs folder name>`, with no trailing slash
-  on the docs root). When an archive for this knowledge base and this starting
-  format is already there — a run stopped halfway — keep it, make no new one,
-  and name it as the backup: it is the copy from before the migration began.
+  `<parent folder name>-<first 8 characters of the docs root's path hash>-docs-format<from>-<YYYYMMDD-HHMMSS>.tar.gz`
+  (the hash: `printf '%s' "<docs root>" | shasum | cut -c1-8`;
+  `tar -czf <archive> -C <parent> <docs folder name>`, with no trailing slash
+  on the docs root). Never reuse an archive that `.migrating` does not name.
   Tell the user where it is.
 - **Never delete knowledge.** Steps rename, move, and edit. Only pointer files
   that hold no knowledge go, and only on a yes; the step says which.
@@ -62,8 +74,11 @@ Two things are read, and each decides something else:
    `all`, every entry in the registry (`~/.claude/dev-skills.json`); otherwise
    the one "Where it lives" in the reference finds for the current working
    directory. Say which ones you will look at.
-2. **Read each one's format and plugin version** from `.version`, as "Format
-   version" in the reference describes: no file and no `INDEX.md` or `cases/`
+2. **Read each one's format and plugin version** — from `.migrating` when a
+   run is in progress, else from `.version` — as "Format version" in the
+   reference describes (its step 4 in "Where it lives", which tells other
+   skills to stop on an older format, does not apply here: this is the
+   migration): no file and no `INDEX.md` or `cases/`
    means a new knowledge base, already current; no file in an existing one
    means format 1 and no recorded plugin version. Newer than the reference:
    the plugin is older than the knowledge base; tell the user to update the
@@ -91,15 +106,16 @@ Two things are read, and each decides something else:
    lines each. Ask for a yes, and ask the open decisions together, in one
    message. With no steps to run, the plan is the notes and the new
    `plugin:` line.
-7. **Apply** on the yes: make or keep the backup, then run the steps in order.
-   After each format's steps, write `.version` with that format and the
-   installed plugin version, so that a run stopped halfway resumes at the
-   right step.
+7. **Apply** on the yes: write `.migrating`, make the backup (or keep the one it
+   names), then run the steps in order. After each format's steps, write the
+   `format:` line of `.version`, so that a run stopped halfway resumes at the
+   right step. Leave the `plugin:` line as it was until step 9.
 8. **Check the result.** Re-run the dry run: it must find nothing left to do
    except what the user declined. Rebuild the index with
    `bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>` and fix the
    warnings it prints that the migration caused.
-9. **Report**: what changed per step, what you left and why (declined steps,
+9. **Report**, then write `plugin: <installed version>` into `.version` and
+   remove `.migrating`. The report: what changed per step, what you left and why (declined steps,
    kept `research*.md` files with their paths, branches with no repository),
    the backup's path, the "Tell the user" notes of every section you ran, and
    the plugin notes from step 4 — in the user's language.
@@ -114,8 +130,8 @@ The migration is complete only when:
 - Every step of every format between the old and the current one ran, and a
   second dry run finds nothing left except what the user declined, each named
   in the report.
-- `.version` holds the current format and the installed plugin version, and
-  the index was rebuilt.
+- `.version` holds the current format and the installed plugin version, the
+  index was rebuilt, and `.migrating` is gone.
 - The user has the plugin notes, or the CHANGELOG's link.
 - Nothing outside the knowledge bases changed, except the registry on a yes
   and the backup.

@@ -45,16 +45,21 @@ Steps:
    > Migrated from research.md (knowledge-base format 1): this round covers the task and the code.
    ```
 
-   with its own old name. A file that already starts with this line is renamed
-   only, never marked twice. When the new name is taken, keep both, and report
-   the kept `research*.md` with its path: no skill reads that name any more.
-   Then update the references to the old names (see "Links follow renames").
+   with its own old name. Check the new name first: when it is taken, neither
+   mark nor rename the file, leave the links to it as they are, and report it
+   with its path — no skill reads that name any more, so it needs the user's
+   decision. A file that already starts with the marker is renamed only, never
+   marked twice. Then update the references to the renamed files (see "Links
+   follow renames").
 3. **Fill `branches`.** For every card with status `open`, `in-progress`, or
    `in-review`, collect its branches from:
    - the branches its `Outcome` lines name ("branch `<name>`");
-   - its pull requests in `prs`: `gh pr view <pr> --json headRefName`;
+   - its pull requests in `prs`, written as `<owner>/<repo>#<n>`:
+     `gh pr view <n> -R <owner>/<repo> --json headRefName`;
    - when `docs/.active` names this case: the branch its repository's clone
-     next to the knowledge base is on, when that is not the default branch.
+     next to the knowledge base is on, when that is not the default branch —
+     the clone may have moved on to another task since, so show such branches
+     to the user and add them only on a yes.
 
    Pair each branch with its repository, written as the reference defines
    `<repo>`: the last part of `git remote get-url origin` of the repository's
@@ -73,8 +78,8 @@ Steps:
 5. **Check `.approved`.** It already holds one slug per line. Report every slug
    whose case does not exist, or whose card lists no branch: phase-gate no
    longer approves such a case until its card lists the branch.
-6. **Record the format**: write `.version` with `format: 2` and the installed
-   plugin version (`plugin: <version>`), and rebuild the index.
+6. **Record the format**: write `format: 2` into `.version`, and rebuild the
+   index. (The migration writes the `plugin:` line itself, after its report.)
 
 Tell the user:
 

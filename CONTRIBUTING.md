@@ -121,7 +121,8 @@ submitting:
   push. Skills point to it instead of restating it.
 - **A change to the knowledge-base format** — a file renamed, a card field
   added or changed, a file retired — raises the format number in
-  `plugins/dev-skills/references/knowledge-base.md` and adds a section to
+  `plugins/dev-skills/references/knowledge-base.md` and in
+  `plugins/dev-skills/scripts/reindex.sh` (`FORMAT`), and adds a section to
   `plugins/dev-skills/references/kb-migrations.md` with idempotent steps and
   what to tell the user. Skills then read only the new format; old knowledge
   bases are moved by `/dev-skills:migrate-knowledge-base`, not read by

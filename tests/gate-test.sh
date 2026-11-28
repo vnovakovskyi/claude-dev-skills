@@ -99,7 +99,7 @@ touch "$S/docs/cases/c1/codebase.md"
 check "codebase.md counts as research" 0 "$(write "$S/repo/src/A.java")"
 rm "$S/docs/cases/c1/codebase.md"
 touch "$S/docs/cases/c1/research.md"
-check "an old research.md still counts until the migration" 0 "$(write "$S/repo/src/A.java")"
+check "an old research.md alone does not count (migrate first)" 2 "$(write "$S/repo/src/A.java")"
 rm "$S/docs/cases/c1/research.md"
 touch "$S/docs/cases/c1/investigation.md"
 

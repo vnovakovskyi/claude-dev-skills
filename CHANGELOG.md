@@ -21,11 +21,14 @@ To see which version you have installed, run `claude plugin list`.
   up to the current format, across several versions at once. The knowledge
   base records its format in `docs/.version` (format 2 with this release; no
   file in a knowledge base that already has cases means format 1; a new one is
-  current), and the plugin version that last migrated it. Every skill stops on
+  current, and `reindex.sh` records it), and the plugin version that last
+  migrated it. Every skill stops on
   an older format and points to the migration. The migration shows every
   change first, together with the plugin's CHANGELOG entries since the
   recorded version, backs the knowledge base up into
   `~/.claude/dev-skills/backups/` without ever overwriting an earlier archive,
+  marks a run in progress in `.migrating` so that a stopped run resumes with
+  its first backup and its notes,
   applies the steps from `references/kb-migrations.md` on the user's yes, and
   never deletes knowledge. The first migration renames `research*.md` rounds
   to `investigation*.md` (and fixes links to them across the knowledge base),
@@ -79,8 +82,8 @@ To see which version you have installed, run `claude plugin list`.
   repository, and is decided again when the conversation moves on to another
   task. Without a registry entry the skills look upward from the repository
   for `docs/INDEX.md` and offer to register it, and otherwise ask. Prior work
-  is searched in every registered knowledge base, and every skill names the
-  one it uses.
+  is searched in every registered knowledge base on the current format, and
+  every skill names the one it uses.
 - **Breaking:** there is no shared `docs/.active` any more, so parallel
   sessions no longer overwrite each other's case. A skill takes the case you
   name, else the one whose card lists the current branch in the new

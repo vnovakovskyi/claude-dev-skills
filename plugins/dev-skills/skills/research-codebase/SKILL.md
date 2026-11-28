@@ -31,9 +31,8 @@ in one of two modes.
 **Pick the mode.**
 
 - Task mode when `$ARGUMENTS` is empty and the case of this branch or
-  conversation (see "Which case" in the reference) has an `investigation*.md`,
-  a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a
-  case, a ticket, or a task
+  conversation (see "Which case" in the reference) has an `investigation*.md`
+  or a `codebase*.md`, or when `$ARGUMENTS` names a case, a ticket, or a task
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.

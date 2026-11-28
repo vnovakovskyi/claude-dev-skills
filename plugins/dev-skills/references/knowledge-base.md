@@ -79,10 +79,17 @@ This reference describes **format 2**.
   registered knowledge base that is older is left out of the prior-work
   search, with a note naming it.
 - **Newer than this reference's:** the plugin is older than the knowledge
-  base. Tell the user to update the plugin, and stop.
+  base. For the task's knowledge base, tell the user to update the plugin, and
+  stop; another registered one is left out of the prior-work search, with a
+  note naming it.
 - **A new knowledge base** gets `.version` with the current format and the
   installed plugin version (`version` in the plugin's
-  `.claude-plugin/plugin.json`) when its first file is written.
+  `.claude-plugin/plugin.json`) when its first file is written. `reindex.sh`,
+  which every skill runs after writing, adds it when it is missing and the
+  knowledge base holds nothing from format 1 (no `cases/*/research*.md`, no
+  `.active`).
+- **A migration in progress** leaves `.migrating` in the docs root. Treat the
+  knowledge base as older than this reference's until it is gone.
 
 What changed between formats, and how to move from one to the next, is in
 `kb-migrations.md` next to this file.
@@ -219,6 +226,8 @@ Frontmatter rules, so that `reindex.sh` and `grep` can read it:
   `git remote get-url origin`, without `.git`). `implement` adds a branch when
   it creates one. A session finds its case by its branch, and so does
   phase-gate.
+- `prs`: pull requests as `<owner>/<repo>#<n>`. `gh pr view` does not take that
+  form: read one with `gh pr view <n> -R <owner>/<repo>`.
 - `symptoms`: exact error messages, log lines, or alert names, copied, not
   paraphrased. They are the best search key across services.
 - `updated` changes whenever the card does.
@@ -276,7 +285,7 @@ never search `docs/` relative to the working directory.
 3. Open the cards that match. Open a case's other files only when the card is
    not enough.
 4. For a matching case in `in-review`, check its pull requests
-   (`gh pr view <pr> --json state`). When they are merged, set the card to
+   (`gh pr view <n> -R <owner>/<repo> --json state`). When they are merged, set the card to
    `solved`, update `Outcome`, and reindex. For a plan with phases, do this
    only when every phase is merged; otherwise leave the status to `implement`.
 5. Say what you found in one place of your output, with paths, under "Prior

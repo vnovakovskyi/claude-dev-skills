@@ -169,8 +169,8 @@ For each task the skills take the knowledge base that covers the repository
 the task is about, decide again when the conversation moves on to another task,
 and name the one they use in every answer. Without a registry entry they look
 upward from the repository for a `docs/INDEX.md` and offer to add it; when they
-find nothing, they ask. They search the other registered knowledge bases for
-prior work too, but write only into the task's own.
+find nothing, they ask. They search the other registered knowledge bases on the
+current format for prior work too, but write only into the task's own.
 
 ```text
 docs/
@@ -396,8 +396,9 @@ current one — several formats in a row when you skipped versions — and shows
 what each would change before it touches anything, together with what changed
 in the plugin since the recorded version, from its CHANGELOG (a renamed
 command, a new habit) — also when the format did not change. On your yes it
-archives the knowledge base into `~/.claude/dev-skills/backups/` (a resumed run
-keeps the first archive), applies the steps in order, writes the new format
+archives the knowledge base into `~/.claude/dev-skills/backups/`, marks the run
+in `docs/.migrating` (a stopped run resumes from it, with its first archive and
+its notes), applies the steps in order, writes the new format
 after each, checks that nothing is left but what you declined, and rebuilds
 the index. `check` stops
 after the plan; `all` migrates every knowledge base in the registry. It never

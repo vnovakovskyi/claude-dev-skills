@@ -46,7 +46,7 @@ instruction file.
 - **Two cases about one subject:** link them with `related` both ways. Merging
   them into one, which removes a folder, needs the user's yes.
 - **`branches`** in open cards name branches that still exist
-  (`git ls-remote --heads origin <branch>`, or a local branch). Mark a branch
+  (`git ls-remote --heads origin refs/heads/<branch>`, or a local branch). Mark a branch
   that is gone and whose pull request is merged or closed; remove it only on
   the user's yes. A leftover `docs/.active` from an older version is no longer
   read: say so, and delete it on the user's yes.
