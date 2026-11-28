@@ -71,9 +71,12 @@ Before planning, read:
 
 The research may live in different places:
 
-- **In the case** (`investigation*.md`, `codebase*.md`): use it. When the task touches existing code and the case
-  has an investigation but neither a `codebase*.md` nor a fresh
-  `docs/codebase/` note that the investigation names, say so, and recommend
+- **In the case** (`investigation*.md`, `codebase*.md`): use it. An
+  investigation migrated from an older `research.md` (its first line says so)
+  covers the code too. When the task touches existing code and the case has
+  an investigation but no code research — no `codebase*.md`, no migrated
+  investigation, and no fresh `docs/codebase/` note that the investigation
+  names — say so, and recommend
   `/dev-skills:research-codebase` before you plan; go on without it only when
   the user says so.
 - **Only in `docs/codebase/` notes or in this conversation** (for example,

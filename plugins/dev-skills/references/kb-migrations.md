@@ -15,7 +15,9 @@ Rules for every step:
   that holds no knowledge (such as `.active`) may be removed, and only on the
   user's yes.
 - **Links follow renames.** After renaming a file, update the references to
-  its old name in the case's other files, the card first.
+  its old name everywhere in the knowledge base — the case's own files (the
+  card first), other cases, `codebase/` notes, handoff files. A migration
+  marker line (below) is not a reference: leave it as it is.
 
 A new section is added with every pull request that changes the format, under
 the plugin version "Unreleased"; the release names the version.
@@ -36,32 +38,43 @@ Steps:
 2. **Rename research rounds.** In every case, `research.md` becomes
    `investigation.md`, and `research-<YYYY-MM-DD>-<subject>.md` becomes
    `investigation-<YYYY-MM-DD>-<subject>.md`. These rounds often hold the code
-   research too, so add one first line to each renamed file:
+   research too, so each gets a first line, written **before** the rename, so
+   that a run stopped halfway still shows which files are migrated:
 
    ```md
    > Migrated from research.md (knowledge-base format 1): this round covers the task and the code.
    ```
 
-   with its own old name. Then update the references to the old names in the
-   case's files.
+   with its own old name. A file that already starts with this line is renamed
+   only, never marked twice. When the new name is taken, keep both, and report
+   the kept `research*.md` with its path: no skill reads that name any more.
+   Then update the references to the old names (see "Links follow renames").
 3. **Fill `branches`.** For every card with status `open`, `in-progress`, or
-   `in-review`, collect the branches its `Outcome` lines name ("branch
-   `<name>`") and pair each with its repository. When `repos` names one, that
-   is it. When it names several, find the one that has the branch, read-only:
-   a local branch of that name in the repository's clone next to the
-   knowledge base, or `git -C <clone> ls-remote --heads origin <name>`. Ask
-   only when none or several have it, all such questions in one message, or
-   leave the branch out and report it. Add them as
-   `branches: [<repo>:<branch>, …]`, keeping any already there. A card with no
-   branch named gets no field.
+   `in-review`, collect its branches from:
+   - the branches its `Outcome` lines name ("branch `<name>`");
+   - its pull requests in `prs`: `gh pr view <pr> --json headRefName`;
+   - when `docs/.active` names this case: the branch its repository's clone
+     next to the knowledge base is on, when that is not the default branch.
+
+   Pair each branch with its repository, written as the reference defines
+   `<repo>`: the last part of `git remote get-url origin` of the repository's
+   clone, without `.git` — not the `repos` value as written, which may be a
+   folder name or `owner/name`. When the card names several repositories,
+   find the one that has the branch, read-only: a local branch of that name,
+   or `git -C <clone> ls-remote --heads origin refs/heads/<name>` (the full ref,
+   so that `x` does not match `feature/x`). Ask only when none or several have
+   it, all such questions in one message, or leave the branch out and report
+   it. Add them as `branches: [<repo>:<branch>, …]`, keeping any already there.
+   Never add the default branch. A card with no branch found gets no field, and
+   is reported.
 4. **Retire `docs/.active`.** When it exists, say which case it names and
    whether that card now lists a branch, then remove the file on the user's
    yes.
 5. **Check `.approved`.** It already holds one slug per line. Report every slug
    whose case does not exist, or whose card lists no branch: phase-gate no
    longer approves such a case until its card lists the branch.
-6. **Record the format**: write `.version` with `format: 2`, and rebuild the
-   index.
+6. **Record the format**: write `.version` with `format: 2` and the installed
+   plugin version (`plugin: <version>`), and rebuild the index.
 
 Tell the user:
 

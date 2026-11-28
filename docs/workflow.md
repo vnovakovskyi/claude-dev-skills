@@ -174,6 +174,8 @@ prior work too, but write only into the task's own.
 ```text
 docs/
   INDEX.md                         one line per case and note, generated
+  .version                         the format, and the plugin version that last migrated it
+  .approved                        cases approved for coding (phase-gate), written by you
   codebase/<topic>.md              how existing code works (research-codebase)
   cases/<YYYY-MM-DD>-<slug>/
     case.md                        the card: problem, findings, decision, outcome, lessons
@@ -383,15 +385,19 @@ subject, it is saved as `evidence-<YYYY-MM-DD>-<subject>.md` in that case.
 
 A new version of the plugin may change the knowledge-base format: a file
 renamed, a card field added, a pointer file retired. The knowledge base records
-its format in `docs/.version`, and every skill stops on one older than it reads
-and points you here.
+its format, and the plugin version that last migrated it, in `docs/.version`;
+every skill stops on a format older than it reads and points you here. A new,
+empty knowledge base is current from the start.
 
 `migrate-knowledge-base` reads the format, collects the steps from there to the
 current one — several formats in a row when you skipped versions — and shows
-what each would change before it touches anything. On your yes it archives the
-knowledge base next to it, applies the steps in order, writes the new format
-after each, checks that nothing is left, rebuilds the index, and tells you what
-changed in the skills you use (a renamed command, a new habit). `check` stops
+what each would change before it touches anything, together with what changed
+in the plugin since the recorded version, from its CHANGELOG (a renamed
+command, a new habit) — also when the format did not change. On your yes it
+archives the knowledge base into `~/.claude/dev-skills/backups/` (a resumed run
+keeps the first archive), applies the steps in order, writes the new format
+after each, checks that nothing is left but what you declined, and rebuilds
+the index. `check` stops
 after the plan; `all` migrates every knowledge base in the registry. It never
 deletes knowledge.
 

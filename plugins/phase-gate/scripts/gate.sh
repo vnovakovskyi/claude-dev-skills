@@ -306,6 +306,7 @@ case "$TOOL_NAME" in
     echo "Required before coding on branch $(current_branch_key || echo '<none>'):" >&2
     echo "  1. The case's card lists that branch in branches: [<repo>:<branch>]" >&2
     echo "  2. $DOCS/cases/<case>/ has investigation*.md or codebase*.md, and plan*.md" >&2
+    echo "     (a knowledge base from an older dev-skills: run /dev-skills:migrate-knowledge-base)" >&2
     echo "  3. The user runs: echo <case slug> >> $DOCS/.approved" >&2
     echo "Blocked path: ${FILE_PATH:-unknown}" >&2
     exit 2
