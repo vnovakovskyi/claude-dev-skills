@@ -29,7 +29,8 @@ touch .claude-phase-gate          # enable the gate for this knowledge base
 The gate finds the knowledge base of the file being edited (or, for a shell
 command, of the working directory) the way the skills do: the registry
 `~/.claude/dev-skills.json` (an entry covers its own `path` and its `covers`),
-else the nearest folder upward with `docs/INDEX.md` or `docs/cases/`, else
+else the nearest folder upward whose `docs/` is a knowledge base (it has
+`cases/` or an `INDEX.md` spelled exactly so, and no repository tracks it), else
 `docs/` of the folder you started Claude in. Symlinks are resolved first, so
 `/tmp` and `/private/tmp` are the same place. Without a marker next to that
 knowledge base or in the working directory, the hook does nothing.
@@ -55,8 +56,8 @@ checkout it lands in is approved:
 - `.approved` lists the case.
 
 A shell command run from a folder that is no checkout — the folder that holds
-the repositories — is allowed when a repository right under it is on an
-approved branch.
+the repositories — is allowed when it first enters an approved checkout:
+`cd repo && …` or `git -C repo …`.
 
 Another branch — another task, or a session that has not started a branch
 yet — stays blocked.
@@ -67,7 +68,7 @@ and from obvious shell writes to it where the gate is on.
 
 ## Gate behavior
 
-Allowed before approval: the knowledge base (except `.approved`), `docs/**`,
+Allowed before approval: the knowledge base (except `.approved`),
 `CLAUDE.md`,
 `.claude/**`, `README.*`.
 

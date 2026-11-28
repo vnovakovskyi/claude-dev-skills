@@ -94,7 +94,8 @@ the user has to run.
 - Run the smallest query that gives the number. Look at the size of a log set
   before you download it, and take only the window you need.
 - Keep the raw output out of the conversation: aggregate in the command or in a
-  short script, and print only the counts.
+  short script, and print the counts — plus, when the question is about one
+  person or request, the few lines about it.
 - Record each command and query as you go, with its window.
 - When you send requests to an endpoint, read the client's code first for the
   address and the headers it needs, and request only what the real client

@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Main workflow phase 4. Implement one phase at a time from the plan of the case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the latest base, in a worktree of its own so that parallel sessions never switch each other's checkout, and keeps the branch up to date with the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
+description: Main workflow phase 4. Implement one phase at a time from the plan of the case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the latest base, in the task's own worktree so that parallel sessions never switch each other's checkout, and keeps the branch up to date with the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
 argument-hint: "<optional: a specific phase from the plan>"
 disable-model-invocation: true
 ---
@@ -36,10 +36,10 @@ Below, "the plan" means that file, and "the card" means the case's `case.md`.
 - **Never redo a phase that may already be done.** Work out the state of every
   phase first (see "Reconcile the progress"), and ask when the sources disagree.
 - **Every phase that changes code starts on its own new branch** from an
-  up-to-date base, in a worktree of its own, as
+  up-to-date base, in the task's worktree, as
   `../../references/git-worktrees.md` describes. Never switch the branch of a
-  checkout you did not create for this task: another session may be working in
-  it. Never commit a phase onto the base, onto another phase's branch, or onto
+  checkout that is not yours ("Which checkouts are yours" there): another
+  session may be working in it. Never commit a phase onto the base, onto another phase's branch, or onto
   a branch whose pull request is merged or closed.
 - **Never discard work.** No `git stash`, `git reset --hard`, `git checkout --
   <file>`, `git clean`, or force-push unless the user asks for that command.
@@ -179,8 +179,9 @@ needs no branch: do its outward actions, asking before each one.
 3. **Continue, don't restart, a phase in progress.** When the phase already has
    a branch whose pull request is open or not created yet, continue it as
    "Continue an existing branch" in the reference describes, and bring it up
-   to date ("Keep the branch up to date") once its own uncommitted work is
-   committed. When its worktree has uncommitted changes that are not this
+   to date ("Keep the branch up to date") when its tree is clean; with the
+   phase's work still uncommitted, say how far it is behind and leave the
+   update to `pr`. When its worktree has uncommitted changes that are not this
    phase's, stop and ask; never stash or discard them.
 4. **Otherwise create a new branch from the fresh base, in the task's
    worktree.** The base is the branch the plan names for that repository, or
@@ -320,7 +321,7 @@ A run is done only when:
 
 - The phases' states were reconciled, and every disagreement was settled with
   the user.
-- The phase was implemented on its own branch, in its own worktree, from an
+- The phase was implemented on its own branch, in the task's worktree, from an
   up-to-date base, or needed
   no branch because it changes no code.
 - Its checks before the pull request pass (or their limits are explained), and

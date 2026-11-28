@@ -65,8 +65,9 @@ To see which version you have installed, run `claude plugin list`.
   read `investigation*.md` and `codebase*.md`. A knowledge base with older
   `research*.md` rounds is moved by `migrate-knowledge-base`.
 - `research-codebase` reads the latest code instead of the local checkout: it
-  fetches, and reads `origin/<default>` (or the task's branch) in a temporary
-  worktree that it removes afterwards, so a checkout on an old branch, or one
+  fetches, and reads `origin/<default>` (or the task's branch, pull request, or
+  stash) in a temporary worktree with hooks and filters off, which it removes
+  afterwards, so a checkout on an old branch, or one
   another session is working in, is never switched or read by mistake. Looking
   for work already started, it also checks the remote's branches, other
   worktrees, and stashes, and searches for the ticket's full key.
@@ -89,13 +90,17 @@ To see which version you have installed, run `claude plugin list`.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
   lands on. The gate finds the knowledge base the way the skills do (the
-  registry, then an upward search for `docs/INDEX.md`, with symlinks
-  resolved), turns on with a `.claude-phase-gate` next to the knowledge base as
-  well as in the folder Claude was started in, and allows a shell write from
-  the folder that holds the repositories when one of them is on an approved
-  branch. A file named `.approved` is never written by Claude.
+  registry, then an upward search for a `docs/` that is a knowledge base and
+  not a repository's own, with symlinks resolved), turns on with a
+  `.claude-phase-gate` next to the knowledge base as well as in the folder
+  Claude was started in, and allows a shell write from the folder that holds
+  the repositories when the command first enters an approved checkout
+  (`cd repo && …`, `git -C repo …`). A file named `.approved` is never written
+  by Claude, and a repository's own `docs/` is no longer open before approval.
+  `tests/gate-test.sh` runs the gate through all of this.
 - `implement` gives every task one worktree, next to the clone, and starts
-  each phase on a new branch in it from the latest `origin/<base>`. It never
+  each phase on a new branch in it from the latest `origin/<base>` (a phase
+  running at the same time as another gets a worktree of its own). It never
   switches the branch of a checkout another session may be using, so parallel
   sessions do not collide, and offers to remove the worktree once the task's
   last pull request is merged.

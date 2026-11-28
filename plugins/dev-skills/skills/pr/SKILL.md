@@ -74,7 +74,8 @@ Before changing anything, find out:
 - whether the base exists on the remote (`git ls-remote --heads origin <base>`).
   A base the user named that is not there yet is created in Step 4;
 - what the pull request will contain: every commit and the whole diff against
-  the base (`git log <base>..HEAD`, `git diff <base>...HEAD`), not only the last
+  the base as it is on the remote (`git fetch origin <base>`, then
+  `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only the last
   commit. For a base that does not exist yet, compare against the default
   branch, which it will be created from;
 - what is uncommitted, and which of it belongs to this change;
@@ -99,19 +100,20 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 ## Step 2 — Branch and commit
 
 1. On the default branch, or on the base itself, create a branch first: a short,
-   descriptive name in the style the repository already uses. When the work
-   belongs to a case whose card does not list this working branch yet, add it
+   descriptive name in the style the repository already uses.
+2. When the work belongs to a case whose card does not list the working branch
+   yet — the one you just created, or the one the user was already on — add it
    to `branches` as `<repo>:<branch>`. Never add the default branch or the
    base: every session on it would then find this case.
-2. Commit the uncommitted work that belongs to the change. One commit is fine;
+3. Commit the uncommitted work that belongs to the change. One commit is fine;
    split only where the parts are clearly separate. Code you wrote for the
    change, such as a fix from a review, keeps its comments minimal, as
    `../../references/code-comments.md` describes; comments the user wrote stay
    as they are.
-3. Write the message in the repository's style: a short subject that says what
+4. Write the message in the repository's style: a short subject that says what
    the commit does, and a body that says why when the subject does not. No
    attribution lines (see Hard rules).
-4. **Bring the branch up to date with the base** before it is pushed, as "Keep
+5. **Bring the branch up to date with the base** before it is pushed, as "Keep
    the branch up to date" in `../../references/git-worktrees.md` (from this
    skill's base directory) describes: catch up with the branch's own remote,
    rebase while the branch was never pushed, merge the base in once it was,
@@ -121,7 +123,7 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
    holds the user's work for this change is yours to update (see "Which
    checkouts are yours" there); with other uncommitted changes left in it,
    ask before you update.
-5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
+6. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 
 ## Step 3 — Write the description
@@ -185,7 +187,7 @@ Already run: <check → result>. Not run: <check, and why>.
 7. Without write access to the repository: GitHub opens a pull request only
    from a branch that is already on GitHub, so the branch needs a repository
    the user can push to. Ask the user to choose: a fork under their account
-   (`gh repo fork --remote --remote-name fork`, push to `fork`, then
+   (`gh repo fork --remote --remote-name fork`, push to it with `git push -u fork <branch>`, then
    `gh pr create --repo <owner>/<repo> --head <user>:<branch>`), or asking the
    owners for access. A fork is a new repository: create it only on the user's
    yes.
