@@ -74,9 +74,12 @@ To see which version you have installed, run `claude plugin list`.
 - **Breaking:** phase-gate approves branches, not a single active case.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
-  lands on. The gate finds the knowledge base through the registry, and turns
-  on with a `.claude-phase-gate` next to the knowledge base as well as in the
-  folder Claude was started in.
+  lands on. The gate finds the knowledge base the way the skills do (the
+  registry, then an upward search for `docs/INDEX.md`, with symlinks
+  resolved), turns on with a `.claude-phase-gate` next to the knowledge base as
+  well as in the folder Claude was started in, and allows a shell write from
+  the folder that holds the repositories when one of them is on an approved
+  branch. A file named `.approved` is never written by Claude.
 - `implement` starts every phase in a worktree of its own, next to the clone,
   on a new branch from the latest `origin/<base>`, and never switches the
   branch of an existing checkout, so parallel sessions do not collide. It
@@ -147,7 +150,7 @@ To see which version you have installed, run `claude plugin list`.
   a phase's `Outcome` line in the card stays under about 200 characters, with
   the evidence next to the plan's checkboxes.
 - `research-codebase` saves an answer about how to solve a task into a case as
-  well, so `plan` can start from it without a separate `research` run.
+  well, so `plan` can start from it without a separate `investigate` run.
 - `implement` has one report shape instead of two, written in your language.
 - `review-pr` on a pull request written in the same session hands the code
   review to a subagent that has not seen the work, and does not repeat the

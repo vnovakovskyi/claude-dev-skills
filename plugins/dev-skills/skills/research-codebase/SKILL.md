@@ -31,12 +31,13 @@ in one of two modes.
 **Pick the mode.**
 
 - Task mode when `$ARGUMENTS` is empty and the case of this branch or
-  conversation (see "Which case" in the reference) has an `investigation*.md`,
-  or when `$ARGUMENTS` names a case, a ticket, or a task and asks what the
-  code has for it.
+  conversation (see "Which case" in the reference) has an `investigation*.md`
+  or a `codebase*.md`, or when `$ARGUMENTS` names a case, a ticket, or a task
+  and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
-- Empty `$ARGUMENTS` and no active case: ask what to research.
+- Empty `$ARGUMENTS` and no case for this branch or conversation: ask what to
+  research.
 
 Say in one line which mode you took and, in task mode, which case.
 
@@ -50,10 +51,11 @@ that: the problem, the people, the acceptance criteria, the open questions.
   formatters, and build tools that refresh a cache as a side effect (`nx graph`,
   `mvn`, `gradle`). Read a cache that is already there instead. Reading,
   searching, `git log`, `git blame`, `git show`, `git diff`, `git ls-remote`,
-  and read-only `gh` calls are fine. Two git commands that write only inside
-  `.git` are allowed too, because they touch no checkout and no branch:
-  `git fetch`, and the temporary worktree of step 3, which you remove at the
-  end. Never switch branches, pull, or reset in a checkout.
+  and read-only `gh` calls are fine. Two more git commands are allowed,
+  because they touch no checkout and no branch: `git fetch`, which writes only
+  inside `.git`, and the temporary worktree of step 4, which adds files only in
+  a temporary folder outside every repository, with hooks off, and which you
+  remove at the end. Never switch branches, pull, or reset in a checkout.
 - **Describe what is, not what should be.** Do not suggest improvements, point
   out code smells, or propose a design unless the user asks for it. Places where
   the code contradicts itself are facts, and they go in their own section of the
@@ -90,54 +92,19 @@ that: the problem, the people, the acceptance criteria, the open questions.
    above all its "Questions for the code" and the areas it names. Add the
    questions every task asks of the code: is the task already done in part, has
    work on it started, how does the flow it changes work today, and where will
-   the change land. When the case already holds code research — a
-   `codebase*.md`, or the code sections of an older `research*.md` — read it,
-   check what changed since the commit it records
-   (`git log --oneline <hash>..origin/<default> -- <paths it cites>`), and
-   research only what is new or changed.
-2. **Find the scope.** When the working directory is one repository, that is the
-   scope. When it holds several repositories, or the question crosses into
-   services, infrastructure, or libraries that live in other repositories, decide
-   which repositories matter and name them in one line in the answer. Do not
-   search the others.
-3. **Read the latest code, not the checkout.** A local checkout may sit on an
-   old or unrelated branch, and other sessions may be working in it. In each
-   repository in scope:
-   - Run `git fetch origin`. It updates only the remote-tracking branches,
-     shared by every worktree of the repository, and changes no files.
-   - Pick the state to read: the default branch as it is on the remote
-     (`origin/<default>`); in task mode, the task's branch instead when work on
-     it has started (step 7); in question mode, the branch the user asks about,
-     or the current one when the question is about the work on it.
-   - When the checkout is already clean at that commit, read it in place.
-     Otherwise add a temporary worktree at that commit, without a branch, in a
-     folder outside every repository:
-     `git worktree add --detach "$(mktemp -d)/<repo>" origin/<default>`. Read
-     and search there, and give subagents that path. Remove it when you are
-     done (`git worktree remove <path>`), and say so.
-   - Note the commit you read and say in the answer which state it describes.
-     Paths in the answer are relative to the repository root, so they hold in
-     any checkout.
-4. **Start from what is written.** Search the knowledge base first, as
-   `../../references/knowledge-base.md` (from this skill's base directory)
-   describes: its index, codebase notes, and the case cards that name the same
-   services or errors. Then the README and the project's own docs. When a saved
-   note covers the question, check what changed since the commits it records
-   (`git log --oneline <hash>..<the commit you read> -- <paths it cites>`), keep what still
-   holds, and re-check the rest.
-5. **Read what the user named first.** Files, classes, endpoints, or tickets the
-   user mentioned are read in full before you search anywhere else.
-6. **Find the starting points.** Search for names, domain terms, routes, message
-   or event names, configuration keys, and error texts. Look at entry points
-   (handlers, controllers, jobs, consumers, CLI commands), at tests, which show
-   how the code is meant to be used, and at the project's own docs. For
-   questions about building, releasing, or upgrading, the evidence is also in
-   build files, Dockerfiles, CI workflows, the build tool's dependency graph,
-   and the checks and runs of recent pull requests.
-7. **In task mode, look for work already done or started.** The task may be
-   done in part, begun by someone, or tried and dropped. Search, read-only:
-   - the code itself: an existing implementation of the task or of something
-     close to it, a feature flag for it, `TODO` and `FIXME` notes about it;
+   the change land. Note any code research the case already holds — a
+   `codebase*.md`, or the code sections of an older `research*.md` — and the
+   commit it records; step 5 checks what changed since.
+2. **Find the scope, and fetch.** When the working directory is one
+   repository, that is the scope. When it holds several repositories, or the
+   question crosses into services, infrastructure, or libraries that live in
+   other repositories, decide which repositories matter and name them in one
+   line in the answer. Do not search the others. In each repository in scope,
+   run `git fetch origin`: it updates only the remote-tracking branches, shared
+   by every worktree of the repository, and changes no files.
+3. **In task mode, look for work already started**, before you pick the code to
+   read. The task may be begun by someone, or tried and dropped. Search,
+   read-only:
    - the branches: local ones (`git branch`), the remote's
      (`git ls-remote --heads origin`), and the worktrees with their branches
      and uncommitted changes (`git worktree list`, then `git -C <path> status
@@ -148,11 +115,50 @@ that: the problem, the people, the acceptance criteria, the open questions.
      --search <term>`), when `gh` can reach the repository.
 
    Search for the ticket's full key (`ABC-123`, not `123`: a number alone
-   matches other projects' tickets) and for the task's domain terms.
-
-   For each piece found, say what it covers, its state (merged, open,
-   abandoned, local only), and how far it is behind the default branch. Say
-   where you looked when you found nothing.
+   matches other projects' tickets) and for the task's domain terms. For each
+   piece found, say what it covers, its state (merged, open, abandoned, local
+   only), and how far it is behind the default branch. Say where you looked
+   when you found nothing.
+4. **Read the latest code, not whatever the checkout is on.** A local checkout
+   may sit on an old or unrelated branch, and other sessions may be working in
+   it.
+   - Pick the state to read: the default branch as it is on the remote
+     (`origin/<default>`); in task mode, the task's branch instead when step 3
+     found one that is still open; in question mode, the branch the user asks
+     about.
+   - **The user's own work.** When the question is about the work in the
+     current checkout, read the checkout in place, uncommitted changes
+     included: that work exists nowhere else.
+   - Otherwise, when the checkout is already clean at the chosen commit, read
+     it in place. When it is not, add a temporary worktree at that commit,
+     without a branch, in a folder outside every repository, with the
+     repository's hooks off so that none of them runs:
+     `git -c core.hooksPath=/dev/null worktree add --detach "$(mktemp -d)/<repo>" <the chosen ref>`.
+     Read and search there, and give subagents that path. Remove it when you
+     are done (`git worktree remove <path>`), and say so.
+   - Note the commit you read and say in the answer which state it describes.
+     Paths in the answer are relative to the repository root, so they hold in
+     any checkout.
+5. **Start from what is written.** Search the knowledge base first, as
+   `../../references/knowledge-base.md` (from this skill's base directory)
+   describes: its index, codebase notes, and the case cards that name the same
+   services or errors. Then the README and the project's own docs. When a saved
+   note, or the case's earlier code research, covers the question, check what
+   changed since the commit it records
+   (`git log --oneline <hash>..<the commit you read> -- <paths it cites>`),
+   keep what still holds, and research only what is new or changed. Without a
+   recorded commit, re-check it all.
+6. **Read what the user named first.** Files, classes, endpoints, or tickets the
+   user mentioned are read in full before you search anywhere else.
+7. **Find the starting points.** Search for names, domain terms, routes, message
+   or event names, configuration keys, and error texts. Look at entry points
+   (handlers, controllers, jobs, consumers, CLI commands), at tests, which show
+   how the code is meant to be used, and at the project's own docs. For
+   questions about building, releasing, or upgrading, the evidence is also in
+   build files, Dockerfiles, CI workflows, the build tool's dependency graph,
+   and the checks and runs of recent pull requests. In task mode, look also
+   for an existing implementation of the task or of something close to it, a
+   feature flag for it, and `TODO` and `FIXME` notes about it.
 8. **Size the work.**
    - A narrow question (where X is, one flow inside one service): answer it
      yourself, without subagents.
@@ -290,9 +296,10 @@ The next step:
 - Stop — the task is already done
 ```
 
-Then update the card: the few facts that matter go to `Findings`, the
-repositories and services to `repos` and `services`, and the pull requests found
-to `prs`. Set `updated` and rebuild the index with
+Then update the card: the few facts that matter go to `Findings` — the work
+already started among them, with its pull requests — and the repositories and
+services to `repos` and `services`. Leave `prs` alone: it lists the case's own
+pull requests, which `implement` and the solved check read. Set `updated` and rebuild the index with
 `bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>`.
 
 **No case yet.** When `$ARGUMENTS` names a task that no case covers, open one

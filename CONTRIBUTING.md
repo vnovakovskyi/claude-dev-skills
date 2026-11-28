@@ -93,8 +93,8 @@ submitting:
   (`2>&1`, `/dev/null`, interpreters) and edits under `docs/` pass, while
   file-writing commands and source edits are blocked until approval, and
   `docs/.approved` is blocked always. To check the approved path, make `$G` a
-  git repository on a branch, say `feat/x`, with an `origin` remote named
-  `repo`; create `docs/.approved` holding `c1`, plus
+  git repository with one commit (`git commit --allow-empty -m init`), on a
+  branch, say `feat/x`, with an `origin` remote named `repo`; create `docs/.approved` holding `c1`, plus
   `docs/cases/c1/case.md` whose frontmatter has `branches: [repo:feat/x]`,
   `docs/cases/c1/investigation.md`, and `docs/cases/c1/plan.md`. The source
   edit then passes on `feat/x` and is blocked on any other branch. Set
