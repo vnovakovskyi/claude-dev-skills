@@ -1,6 +1,6 @@
 ---
 name: prod-evidence
-description: Get a number from a running system instead of estimating it — a size, a rate, a latency, a count of distinct users or pages, a share of traffic, how full a store is — read-only, from metrics, traces, logs, load-balancer access logs, the store's own statistics, or a few read requests to a public endpoint. States where every number came from, the time window, the arithmetic, and the caveats; keeps aggregates only and deletes downloaded personal data. Never writes to a production system. Use when a question, a review finding, a plan, or an incident depends on how big, how often, or how many in production, or when the user asks to measure or check something in prod.
+description: Get a number from a running system instead of estimating it — a size, a rate, a latency, a count of distinct users or pages, a share of traffic, how full a store is — read-only, from metrics, traces, logs, load-balancer access logs, the store's own statistics, or a few read requests to a public endpoint. States where every number came from, the time window, the arithmetic, and the caveats; reduces downloaded logs to counts and deletes them. Never writes to a production system. Use when a question, a review finding, a plan, or an incident depends on how big, how often, or how many in production, or when the user asks to measure or check something in prod.
 argument-hint: '<the number or question to measure; optional: the system and the time window>'
 allowed-tools: Read, Grep, Glob
 ---
@@ -39,11 +39,11 @@ they can repeat.
 - **Access comes from the user.** Never enter credentials. When a source needs a
   sign-in, a VPN, or a token, tell the user exactly what to run as soon as you
   know it, and go on with what you can do meanwhile.
-- **Aggregates only.** Data that names people — addresses, user ids, emails,
-  session ids, request bodies — never goes into the chat, a file, or the
-  knowledge base. Download raw logs only into a new, empty folder in your
-  scratch directory, reduce them to counts, and delete them as soon as you have
-  the counts. Say that you did.
+- **Numbers, not dumps.** The answer is a number. Download raw logs only into a
+  new, empty folder in your scratch directory, reduce them to counts, and
+  delete them as soon as you have the counts. Say that you did. Data about a
+  particular person — the user a problem happened to — may go into the answer
+  and the case when the task needs it; bulk lists of people do not.
 - **Every number has a source.** The system, the query or command, the time
   window, and the time zone. A number you derived shows its arithmetic. A
   number you did not measure — an instance type's memory from the provider's
@@ -149,7 +149,7 @@ When a case in the knowledge base covers the subject, write the measurement to
 above, and add one line to the card's findings. Otherwise save only when the
 user asks. A reusable access recipe — where a system's metrics or logs live and
 how to reach them — is worth a line in the knowledge base too. Never save
-personal data, credentials, or raw log lines. Rebuild the index as the
+credentials or raw log dumps. Rebuild the index as the
 reference describes.
 
 ## Completion criteria

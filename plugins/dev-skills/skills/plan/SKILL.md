@@ -77,14 +77,17 @@ The research may live in different places:
 
 - **In the case** (`investigation*.md`, `codebase*.md`, or an older case's
   `research*.md`): use it. When the task touches existing code and the case
-  has an investigation but no `codebase*.md`, say so, and recommend
+  has an investigation but neither a `codebase*.md` nor a fresh
+  `docs/codebase/` note that the investigation names, say so, and recommend
   `/dev-skills:research-codebase` before you plan; go on without it only when
   the user says so.
 - **Only in `docs/codebase/` notes or in this conversation** (for example,
-  after `/dev-skills:research-codebase` in question mode): write it into the
-  case as `investigation.md` (or `investigation-<YYYY-MM-DD>-<subject>.md` when
-  the case already has one). Say at the top which notes and which conversation
-  it comes from, and keep only what the plan needs. Tell the user you did this.
+  after `/dev-skills:research-codebase` in question mode): write what it says
+  about the code into the case as `codebase.md`, linking the notes rather than
+  copying them, and what it says about the task, if anything, as
+  `investigation.md` (a later round: the dated name). Say at the top of each
+  which notes and which conversation it comes from, and keep only what the plan
+  needs. Tell the user you did this.
 - **Nowhere**: ask the user to run `/dev-skills:investigate` first, then
   `/dev-skills:research-codebase`. Write a rough plan with a short research
   section inside it only when the user explicitly asks for a fast plan.
