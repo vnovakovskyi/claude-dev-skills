@@ -129,6 +129,10 @@ submitting:
   `plugins/dev-skills/references/knowledge-base.md`. Skills point to it instead
   of restating it; change the format there, and in `scripts/reindex.sh` when it
   touches the frontmatter.
+- **Branches and worktrees** that skills create follow
+  `plugins/dev-skills/references/git-worktrees.md`: a worktree per task, never
+  a branch switch in a shared checkout, and the base taken in before every
+  push. Skills point to it instead of restating it.
 - **Comments in code** that skills write follow
   `plugins/dev-skills/references/code-comments.md`: as few as possible. Skills
   that write or suggest code point to it.

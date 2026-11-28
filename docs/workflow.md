@@ -16,7 +16,7 @@ the normal flow. The discipline lives in the skills themselves:
   actions, and a rollback, plus an explicit "Out of Scope". `plan` never writes
   code — it ends by asking you to review and then run `/dev-skills:implement`.
 - `implement` does **one phase at a time**, each on its own new branch from an
-  up-to-date base. It implements the phase, runs the automated checks that need
+  up-to-date base, in a worktree of its own. It implements the phase, runs the automated checks that need
   no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
   off to `pr`, runs the checks that need the open pull request, and then
   **pauses and waits for you** to confirm manual verification before the next
@@ -72,6 +72,28 @@ Review the plan in the case folder, then implement it phase by phase:
 boxes, opens the pull request through `pr` when you say yes, and pauses for
 your manual verification. Merge the pull request, then tell it to continue when
 you are ready for the next phase.
+
+## Parallel sessions
+
+You can run several sessions at once, each on its own task. They never get in
+each other's way:
+
+- **Code.** `implement` never switches the branch of an existing checkout.
+  Each task gets its own git worktree — one more working folder of the same
+  clone — next to the clone (`mono-fs-2136` next to `mono`), on a new branch
+  from the latest `origin/<base>`. A session that already runs in a worktree
+  made for the task works there. When a phase's pull request is merged,
+  `implement` offers to remove its worktree.
+- **A fresh base.** At the start of every run on an existing branch, and in
+  `pr` before every push, the branch takes in what the base gained since: a
+  rebase while it was never pushed, a merge once it was, so nothing needs a
+  force-push. A conflict that cannot be resolved cleanly stops the run and is
+  shown to you.
+- **The case.** Each session finds its case by its branch, not by a shared
+  pointer (see "The knowledge base" below).
+
+The rules live in
+[plugins/dev-skills/references/git-worktrees.md](../plugins/dev-skills/references/git-worktrees.md).
 
 ## Questions about the code
 

@@ -107,7 +107,13 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 3. Write the message in the repository's style: a short subject that says what
    the commit does, and a body that says why when the subject does not. No
    attribution lines (see Hard rules).
-4. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
+4. **Bring the branch up to date with the base** before it is pushed, as "Keep
+   the branch up to date" in `../../references/git-worktrees.md` (from this
+   skill's base directory) describes: rebase while the branch was never
+   pushed, merge the base in once it was, and stop at a conflict you cannot
+   resolve cleanly. Do this for an existing pull request too, so that it
+   still merges cleanly.
+5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 
 ## Step 3 — Write the description
@@ -206,6 +212,7 @@ to `solved` — for a plan with phases, only once every phase is merged.
 - [ ] Every check reported as run was run.
 - [ ] Nothing unrelated and nothing secret is in the commits.
 - [ ] Code you wrote has no comment that restates the code or tells the story of the change.
+- [ ] The branch holds the latest base (rebased before its first push, the base merged in after), or the user knows why not.
 - [ ] No work was pushed to the default branch or to the base, nothing was force-pushed, and nothing was merged or set to auto-merge: the merge is left to the user.
 - [ ] When there is a case, its card has the pull request, `Outcome`, `Lessons`, and the status from Step 5 (`in-progress` while other phases of its plan are not merged, else `in-review`), and the index is rebuilt.
 

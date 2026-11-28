@@ -77,6 +77,16 @@ To see which version you have installed, run `claude plugin list`.
   lands on. The gate finds the knowledge base through the registry, and turns
   on with a `.claude-phase-gate` next to the knowledge base as well as in the
   folder Claude was started in.
+- `implement` starts every phase in a worktree of its own, next to the clone,
+  on a new branch from the latest `origin/<base>`, and never switches the
+  branch of an existing checkout, so parallel sessions do not collide. It
+  continues a phase in that branch's worktree and offers to remove the
+  worktree once the pull request is merged.
+- `implement` and `pr` keep the branch up to date with its base: at the start
+  of every run on an existing branch and before every push, they rebase a
+  branch that was never pushed and merge the base into one that was, so no
+  force-push is needed. A conflict they cannot resolve cleanly stops the run.
+  The rules live in `plugins/dev-skills/references/git-worktrees.md`.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
 
