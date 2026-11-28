@@ -75,7 +75,7 @@ Want a change before it is released? See
 | Command | What it does | Writes |
 |---|---|---|
 | `/dev-skills:investigate` | Works out the task — a ticket, a request in the chat, an idea, a problem — before its code is looked at, starting from what earlier cases already found. | `investigation.md` and `case.md` in a case |
-| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the folder you started Claude in when you ask |
+| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the knowledge base when you ask |
 | `/dev-skills:plan` | Turns the investigation and the code research into a scoped plan, split into small phases with success criteria. | `plan.md` in the case |
 | `/dev-skills:implement` | Implements one phase of the plan on its own branch, runs its checks, hands off to `pr` when you agree, and pauses for your verification. | code |
 | `/dev-skills:architecture` | Optional. Documents, reviews, or proposes an architecture. | `architecture.md` in a case |

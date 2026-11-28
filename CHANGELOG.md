@@ -74,9 +74,12 @@ To see which version you have installed, run `claude plugin list`.
 - **Breaking:** phase-gate approves branches, not a single active case.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
-  lands on. The gate finds the knowledge base through the registry, and turns
-  on with a `.claude-phase-gate` next to the knowledge base as well as in the
-  folder Claude was started in.
+  lands on. The gate finds the knowledge base the way the skills do (the
+  registry, then an upward search for `docs/INDEX.md`, with symlinks
+  resolved), turns on with a `.claude-phase-gate` next to the knowledge base as
+  well as in the folder Claude was started in, and allows a shell write from
+  the folder that holds the repositories when one of them is on an approved
+  branch. A file named `.approved` is never written by Claude.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
 

@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Main workflow phase 4. Implement one phase at a time from the plan of the active case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
+description: Main workflow phase 4. Implement one phase at a time from the plan of the case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
 argument-hint: "<optional: a specific phase from the plan>"
 disable-model-invocation: true
 ---

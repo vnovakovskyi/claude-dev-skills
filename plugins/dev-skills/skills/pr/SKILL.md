@@ -90,7 +90,7 @@ Before changing anything, find out:
   knowledge-base case if there is one — the one whose card lists this branch
   in `branches`, or else the one "Which case" in
   `../../references/knowledge-base.md` (from this skill's base directory)
-  finds. When the card does not list the branch yet, add it. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
+  finds. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
   `plan*.md` (an older case: `research*.md`).
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.
@@ -98,7 +98,10 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 ## Step 2 — Branch and commit
 
 1. On the default branch, or on the base itself, create a branch first: a short,
-   descriptive name in the style the repository already uses.
+   descriptive name in the style the repository already uses. When the work
+   belongs to a case whose card does not list this working branch yet, add it
+   to `branches` as `<repo>:<branch>`. Never add the default branch or the
+   base: every session on it would then find this case.
 2. Commit the uncommitted work that belongs to the change. One commit is fine;
    split only where the parts are clearly separate. Code you wrote for the
    change, such as a fix from a review, keeps its comments minimal, as

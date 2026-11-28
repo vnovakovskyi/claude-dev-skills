@@ -43,7 +43,8 @@ continue or created, and why. Below, "the case" means
 - Do **not** create database migrations.
 - Do **not** modify production files.
 - Do **not** expand the scope beyond what research supports.
-- You may create or update files only in the knowledge base, never inside a
+- You may create or update files only in the knowledge base and, on the
+  user's yes, the registry `~/.claude/dev-skills.json`; never inside a
   repository's tracked files.
 - Main output is `plan.md` in the case folder.
 - **Write files in the knowledge base's language** (see the reference), the

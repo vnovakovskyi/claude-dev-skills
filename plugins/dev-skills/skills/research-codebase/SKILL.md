@@ -36,7 +36,8 @@ in one of two modes.
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
-- Empty `$ARGUMENTS` and no active case: ask what to research.
+- Empty `$ARGUMENTS` and no case for this branch or conversation: ask what to
+  research.
 
 Say in one line which mode you took and, in task mode, which case.
 

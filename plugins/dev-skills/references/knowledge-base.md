@@ -64,8 +64,8 @@ say which one you took and why:
    a ticket").
 
 When none fits, the skills that start work (`investigate`, `research-codebase`
-in task mode, `plan`, `architecture`, `data-model`) create a case; the others
-ask.
+in task mode, `plan`, `architecture`, `data-model`) and the ones that file
+their own result (`review-pr`, `prod-evidence`) create a case; the others ask.
 
 ## Language
 
@@ -223,15 +223,18 @@ task's knowledge base first, then the other knowledge bases in the registry: a
 match there is prior work too, cited by its full path. New files go only into
 the task's knowledge base.
 
-1. Search `docs/INDEX.md` for the request's keys first (`grep -iE` on the
+Below, `<docs root>` is the knowledge base's folder, wherever you work from;
+never search `docs/` relative to the working directory.
+
+1. Search `<docs root>/INDEX.md` for the request's keys first (`grep -iE` on the
    service and repository names, ticket ids, pull request numbers, library
    names); it is one line per entry. Read it in full only when the search finds
    nothing or the index is short (about 40 lines or fewer), so that a subject
-   named differently is not missed. If it is missing but `docs/cases/` or
-   `docs/codebase/` exists, run `reindex.sh` first.
+   named differently is not missed. If it is missing but `<docs root>/cases/`
+   or `<docs root>/codebase/` exists, run `reindex.sh` first.
 2. Search the cards and notes for the request's keys: exact error texts,
    service and repository names, ticket ids, library names. For example:
-   `grep -rliF "<error text>" docs/cases/*/case.md docs/codebase/`.
+   `grep -rliF "<error text>" <docs root>/cases/*/case.md <docs root>/codebase/`.
 3. Open the cards that match. Open a case's other files only when the card is
    not enough.
 4. For a matching case in `in-review`, check its pull requests

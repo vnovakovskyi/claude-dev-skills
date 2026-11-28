@@ -226,7 +226,7 @@ The skill is complete only when:
 
 - Every item worth keeping is in exactly one store, with links from the others
   where they need them — or, when its write was refused, listed under **Not
-  saved** and kept in the active case's handoff file.
+  saved** and kept in the handoff file of the case the item belongs to.
 - Every edited file has its date updated, and every touched index is rebuilt.
 - Nothing was committed, pushed, or posted, and nothing in the project's notes
   or the instruction files was merged, condensed, or deleted without the

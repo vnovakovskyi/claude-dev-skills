@@ -9,7 +9,7 @@ investigate → research-codebase → plan → implement → pr
 The workflow uses a **soft, conversational gate** — no hook, no marker files in
 the normal flow. The discipline lives in the skills themselves:
 
-- `plan` produces a **phased plan** in the active case's `plan.md`. Each phase has its own
+- `plan` produces a **phased plan** in the case's `plan.md`. Each phase has its own
   **Automated** and **Manual** success-criteria checkboxes (manual ones split
   into "before merge", "after merge" — in the environment the merge deploys
   to — and "after rollout"), its dependencies, its outward
