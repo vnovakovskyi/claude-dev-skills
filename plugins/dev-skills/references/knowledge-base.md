@@ -36,8 +36,7 @@ and the folders each one covers. It lives outside every project:
 2. Without such an entry, look upward from the repository, then from the
    working directory, for a folder whose `docs/` is a knowledge base: it has
    `cases/`, or an `INDEX.md` spelled exactly so (a case-insensitive file
-   system also matches a site's `index.md`), and no repository tracks it
-   (`git ls-files docs` there prints nothing).
+   system also matches a site's `index.md`).
    Offer to add what you found to the registry, and write the registry only on
    the user's yes.
 3. Nothing found: ask the user where the knowledge base should be, suggesting

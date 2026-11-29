@@ -30,7 +30,8 @@ The gate finds the knowledge base of the file being edited (or, for a shell
 command, of the working directory) the way the skills do: the registry
 `~/.claude/dev-skills.json` (an entry covers its own `path` and its `covers`),
 else the nearest folder upward whose `docs/` is a knowledge base (it has
-`cases/` or an `INDEX.md` spelled exactly so, and no repository tracks it), else
+`cases/` or an `INDEX.md` spelled exactly so — a site's `index.md` does not
+count), else
 `docs/` of the folder you started Claude in. Symlinks are resolved first, so
 `/tmp` and `/private/tmp` are the same place. Without a marker next to that
 knowledge base or in the working directory, the hook does nothing.
@@ -49,14 +50,16 @@ own approved case at the same time. An edit is allowed when the branch of the
 checkout it lands in is approved:
 
 - the case's card lists that branch in `branches`, as `<repo>:<branch>` —
-  `implement` adds it when it creates the branch;
+  `implement` adds it when it creates the branch, `pr` when it is missing;
 - the case's folder has an `investigation*.md` or a `codebase*.md` (a case
   from before `investigate`: a `research*.md`), and a `plan*.md`;
 - `.approved` lists the case.
 
-A shell command run from a folder that is no checkout — the folder that holds
-the repositories — is allowed when it first enters an approved checkout:
-`cd repo && …` or `git -C repo …`.
+A shell command is judged by the branch of the working directory; the gate
+does not try to read where a command writes. From a folder that is no
+checkout — the folder that holds the repositories — a file-writing command is
+blocked. Enter the approved checkout first, in a command of its own
+(`cd repo`); the working directory then stays there, and its writes pass.
 
 Another branch — another task, or a session that has not started a branch
 yet — stays blocked.

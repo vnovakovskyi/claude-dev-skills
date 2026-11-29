@@ -76,13 +76,14 @@ To see which version you have installed, run `claude plugin list`.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
   lands on. The gate finds the knowledge base the way the skills do (the
-  registry, then an upward search for a `docs/` that is a knowledge base and
-  not a repository's own, with symlinks resolved), turns on with a
-  `.claude-phase-gate` next to the knowledge base as well as in the folder
-  Claude was started in, and allows a shell write from the folder that holds
-  the repositories when the command first enters an approved checkout
-  (`cd repo && …`, `git -C repo …`). A file named `.approved` is never written
-  by Claude, and a repository's own `docs/` is no longer open before approval.
+  registry, then an upward search for a `docs/` that has `cases/` or an
+  `INDEX.md` — a site's `index.md` does not count — with symlinks resolved),
+  and turns on with a `.claude-phase-gate` next to the knowledge base as well
+  as in the folder Claude was started in. A shell command is judged by the
+  working directory's branch: from the folder that holds the repositories,
+  file-writing commands are blocked; `cd` into the approved checkout first. A
+  file named `.approved` is never written by Claude, and only the knowledge
+  base is open before approval, not a repository's `docs/`.
   `tests/gate-test.sh` runs the gate through all of this.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.

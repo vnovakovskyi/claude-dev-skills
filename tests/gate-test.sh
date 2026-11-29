@@ -80,11 +80,10 @@ check "new file in a new folder passes" 0 "$(write "$S/repo/new/dir/A.java")"
 check "shell write passes" 0 "$(shell 'echo hi > src/f.txt')"
 check "docs/../ escape is blocked" 2 "$(write "$S/docs/../other/src/A.java")"
 check "other repository stays blocked" 2 "$(write "$S/other/src/A.java")"
-check "shell from parent, cd into approved repo, passes" 0 "$(shell 'cd repo && touch src/B.java' "$S")"
-check "shell from parent, git -C approved repo, passes" 0 "$(shell 'git -C repo commit -am x' "$S")"
-check "shell from parent into unapproved repo is blocked" 2 "$(shell 'touch other/src/B.java' "$S")"
-check "shell from parent, cd into unapproved repo, is blocked" 2 "$(shell 'cd other && touch src/B.java' "$S")"
-check "shell from parent without cd is blocked" 2 "$(shell 'touch repo/src/B.java' "$S")"
+check "shell write from the parent folder is blocked" 2 "$(shell 'touch repo/src/B.java' "$S")"
+check "shell from parent, cd into approved repo, is still blocked" 2 "$(shell 'cd repo && touch src/B.java' "$S")"
+check "shell from parent, git -C approved repo then a write, is blocked" 2 "$(shell 'git -C repo status && touch other/src/B.java' "$S")"
+check "shell write from inside the approved checkout passes" 0 "$(shell 'touch src/B.java' "$S/repo")"
 
 git -C "$S/repo" switch -q -c feat/y
 check "source edit on another branch is blocked" 2 "$(write "$S/repo/src/A.java")"
@@ -127,6 +126,20 @@ git -C "$S/other" add docs
 git -C "$S/other" -c user.email=t@t -c user.name=t commit -q -m docs
 check "a repository's own docs/index.md is not the knowledge base" 2 "$(write "$S/other/src/A.java" "$S/other")" "$NONE"
 check "a repository's tracked docs/ is not a planning path" 2 "$(write "$S/other/docs/guide.md" "$S/other")" "$NONE"
+
+echo "# knowledge base tracked by a parent repository"
+P="$T/shared"
+mkdir -p "$P/docs/cases/c2"
+touch "$P/docs/INDEX.md" "$P/.claude-phase-gate"
+git -C "$P" init -q -b main
+printf 'inner/\n' > "$P/.gitignore"
+git -C "$P" add .
+git -C "$P" -c user.email=t@t -c user.name=t commit -q -m kb
+mkdir -p "$P/inner/src"
+git -C "$P/inner" init -q -b feat/z
+git -C "$P/inner" remote add origin git@github.com:org/inner.git
+git -C "$P/inner" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+check "a tracked knowledge base above keeps the gate on" 2 "$(write "$P/inner/src/A.java" "$P/inner")" "$NONE"
 
 echo "# off"
 mkdir -p "$T/plain/proj"

@@ -79,7 +79,8 @@ submitting:
   registry, symlinked paths, shell commands from the folder that holds the
   repositories, a repository's own `docs/`, the working directory `/` — in a
   temporary folder, and fail on any mismatch or hang. Add a case for every
-  change of the gate's logic.
+  change of the gate's logic. They need `bash`, `jq`, `perl`, and git 2.28 or
+  newer.
 
   ```bash
   bash -n plugins/phase-gate/scripts/gate.sh
