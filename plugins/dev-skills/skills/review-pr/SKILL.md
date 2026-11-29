@@ -66,6 +66,9 @@ goes to the author. The review is theirs; this skill prepares it.
   the pull request's language, as questions or suggestions to a colleague. They
   never mention an AI, an assistant, or a tool, and carry no severity emoji or
   label the user did not ask for.
+- **No user data in anything posted.** Data about a particular user — an
+  address, an id, a log line — may stay in the saved review as evidence; a
+  draft comment describes the case without it.
 - **The rules bind subagents too:** every brief carries them
   (`references/subagent-brief.md`).
 

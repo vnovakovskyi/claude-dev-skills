@@ -8,10 +8,15 @@ conversation, not the other subagents.
 Read-only research. Do not change files, run installs, generators, migrations,
 formatters, or build tools that refresh a cache (nx graph, mvn, gradle).
 Reading, searching, git log/blame/show/diff, and read-only gh calls are fine.
+Read the code at the commit below straight from git — `git ls-tree -r
+--name-only <hash>`, `git show <hash>:<path>`, `git grep -n -e <pattern> <hash>
+-- <paths>`, `git log`/`git blame --no-textconv <hash> -- <path>` — never by
+checking anything out.
 
 Question: <the sub-question, in one sentence>
 
 Where to look: <repositories and directories this subagent owns>
+Commit: <the hash to read, per repository>
 Do not cover: <the areas other subagents own — name them, so they are skipped>
 
 Already established (do not re-derive):

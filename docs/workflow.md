@@ -84,9 +84,10 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It changes no code and no checkout: it fetches, and reads the latest code from
-a temporary worktree, with hooks and filters off, that it removes afterwards, or a checkout in place when the question or the task is about the
-work in it. It answers in the chat, backs every
+It changes no code and no checkout: it fetches, and reads the latest code
+straight from git's objects (`git show`, `git grep`) — no checkout, nothing
+written — or a checkout in place when the question or the task is about the
+uncommitted work in it. It answers in the chat, backs every
 statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do

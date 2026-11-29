@@ -52,13 +52,10 @@ that: the problem, the people, the acceptance criteria, the open questions.
   formatters, and build tools that refresh a cache as a side effect (`nx graph`,
   `mvn`, `gradle`). Read a cache that is already there instead. Reading,
   searching, `git log`, `git blame`, `git show`, `git diff`, `git ls-remote`,
-  and read-only `gh` calls are fine. Two more commands are allowed, because
-  they touch no checkout and no branch: `git fetch`, which writes only inside
-  `.git`, and the temporary worktree of step 4, which checks files out only into
-  a temporary folder outside every repository, with hooks and filters off,
-  keeps a small record under `.git/worktrees/` until you remove it, and which
-  you remove at the end. Never switch branches, pull, or reset in a
-  checkout. Read other checkouts' state with `git --no-optional-locks status`,
+  and read-only `gh` calls are fine. `git fetch` is allowed too: it writes only
+  inside `.git` and touches no checkout and no branch. Read code from git's
+  objects (step 4), never by checking it out. Never switch branches, pull, or
+  reset in a checkout. Read other checkouts' state with `git --no-optional-locks status`,
   so that you never take their index lock.
 - **Describe what is, not what should be.** Do not suggest improvements, point
   out code smells, or propose a design unless the user asks for it. Places where
@@ -105,7 +102,9 @@ that: the problem, the people, the acceptance criteria, the open questions.
    other repositories, decide which repositories matter and name them in one
    line in the answer. Do not search the others. In each repository in scope,
    run `git fetch origin`: it updates only the remote-tracking branches, shared
-   by every worktree of the repository, and changes no files.
+   by every worktree of the repository, and changes no files. Then search the
+   knowledge base (step 5) before you read any code: a saved note or case may
+   already answer the question, or name the commit it was researched at.
 3. **In task mode, look for work already started**, before you pick the code to
    read. The task may be begun by someone, or tried and dropped. Search,
    read-only:
@@ -124,44 +123,56 @@ that: the problem, the people, the acceptance criteria, the open questions.
    piece found, say what it covers, its state (merged, open, abandoned, local
    only), and how far it is behind the default branch. Say where you looked
    when you found nothing.
-4. **Read the latest code, not whatever the checkout is on.** A local checkout
-   may sit on an old or unrelated branch, and other sessions may be working in
-   it.
-   - Pick the state to read: the default branch as it is on the remote
-     (`origin/<default>`); in task mode, the work step 3 found when it is not
-     merged or closed — its branch (`origin/<branch>`), a pull request's head
-     (`git fetch origin pull/<n>/head`, then `FETCH_HEAD`; this also covers a
-     pull request from a fork), or a stash (read it with `git stash show -p`,
-     on top of the commit it was made on); in question mode, the branch the
-     user asks about.
-   - **Work in a checkout.** When the question or the task is about work in a
-     checkout — the current one, or the task's branch checked out with
-     uncommitted changes — read that checkout in place, uncommitted changes
-     included: that work exists nowhere else.
-   - Otherwise, when the checkout is already clean at the chosen commit, read
-     it in place. When it is not, add a temporary worktree at that commit,
-     without a branch, in a folder outside every repository, with the
-     repository's hooks off and its attributes read from the empty tree, so
-     that no hook and no filter (Git LFS, git-crypt, a custom smudge) runs:
+4. **Read the latest code from git, not from a checkout.** A local checkout may
+   sit on an old or unrelated branch, and other sessions may be working in it.
+   So read a commit straight from git's objects: no checkout, no temporary
+   folder, no hooks or filters, nothing written.
+   - **Pick the commit, and note its hash.**
+     - The default branch: `git rev-parse origin/<default>`.
+     - In task mode, the work step 3 found, when it is not merged or closed:
+       - a branch: `origin/<branch>`, or the local `<branch>` when it is not
+         on the remote or is ahead of it
+         (`git rev-list --count origin/<branch>..<branch>`);
+       - a pull request: its head commit from
+         `gh pr view <n> --json headRefOid`, fetched with
+         `git fetch origin pull/<n>/head` (GitLab: `merge-requests/<n>/head`).
+         Use that hash, never `FETCH_HEAD`: the next fetch, by you or anyone,
+         overwrites it;
+       - a stash: by its hash from `git stash list --format='%H %gs'` (the
+         `stash@{n}` numbers shift), read with
+         `git stash show -p --include-untracked <hash>`, on top of the commit
+         it was made on (`<hash>^1`).
+     - In question mode, the branch the user asks about; when they name none,
+       the default branch.
+   - **Read that commit:**
+     - list files: `git ls-tree -r --name-only <hash> -- <folder>`;
+     - find a file by name: `git ls-tree -r --name-only <hash> | grep <name>`;
+     - read a file, or a range of it, with line numbers:
+       `git show <hash>:<path> | nl -ba | sed -n '40,80p'`;
+     - search: `git grep -n -e <pattern> <hash> -- <paths> | sed "s/^<hash>://"`
+       (`git grep` puts the hash in front of every hit);
+     - history: `git log --no-textconv <hash> -- <path>` and
+       `git blame --no-textconv <hash> -- <path>`.
 
-     ```bash
-     D="$(mktemp -d)"
-     E="$(git -C <repo> hash-object -t tree /dev/null)"
-     git -C <repo> --attr-source="$E" -c core.hooksPath=/dev/null worktree add --detach "$D/<repo>" <the chosen ref>
-     ```
-
-     Git LFS files appear as pointers. `--attr-source` needs git 2.40 or
-     newer; with an older git, read files with `git show <ref>:<path>`
-     instead. Read and search there, and give subagents that path. When you
-     are done, `git -C <repo> worktree remove --force "$D/<repo>"` and delete
-     `$D`, and say so.
+     Git LFS files show as pointers. In zsh, write a variable followed by a
+     colon in braces — `git show "${hash}:<path>"` — since `$hash:p…` applies
+     a zsh modifier instead. Give subagents the repository and the hash, not a
+     folder.
+   - **The user's own work.** When the question or the task is about
+     uncommitted work in a checkout — the current one, or the task's branch
+     checked out with uncommitted changes — read that checkout in place, with
+     its uncommitted changes: that work exists nowhere else. First check whether
+     its branch is behind its remote (`git rev-list --count HEAD..@{upstream}`)
+     and say so: what it lacks is not in what you read.
    - Note the commit you read and say in the answer which state it describes.
      Paths in the answer are relative to the repository root, so they hold in
      any checkout.
 5. **Start from what is written.** Search the knowledge base first, as
    `../../references/knowledge-base.md` (from this skill's base directory)
    describes: its index, codebase notes, and the case cards that name the same
-   services or errors. Then the README and the project's own docs. When a saved
+   services or errors. Then the README and the project's own docs. In question
+   mode without `save`, make none of the writes the search may call for (such
+   as marking a case `solved`); mention them in the answer instead. When a saved
    note, or the case's earlier code research, covers the question, check what
    changed since the commit it records
    (`git log --oneline <hash>..<the commit you read> -- <paths it cites>`),
@@ -211,7 +222,9 @@ and drop a section that would be empty:
 ```md
 **Question:** <the question in one line, as you understood it>
 
-**Scope:** <the repositories you searched, with branch and commit — only when there is more than one, or the branch is not the default>
+**Read at:** <each repository searched, with the branch and the commit read>
+
+**Prior work:** <the knowledge-base cases and notes that bear on the question, with paths — only when there are some>
 
 **Short answer:** 2–5 sentences that answer it directly.
 
@@ -232,10 +245,11 @@ and drop a section that would be empty:
 - What you could not verify, and why.
 ```
 
-- **Sources.** Write each source in the form your environment can open: a
-  markdown link (`[file.ext:42](path/to/file.ext:42)`) where links are clickable,
-  `path/to/file.ext:42` in a plain terminal. For a file in another repository,
-  name the repository and give the path from its root.
+- **Sources.** Write each source as `path/to/file.ext:42`, from the repository
+  root, at the commit named in "Read at". Use a clickable markdown link only
+  for what you read in place in a checkout: a link opens the working tree,
+  which may hold another version than the commit you read. For a file in
+  another repository, name the repository.
 - **Diagram.** When the flow crosses several services, a short diagram after the
   short answer helps: a one-line chain (`Host → proxy → header → service → DB`)
   or a Mermaid sequence diagram.
@@ -412,8 +426,7 @@ The skill is complete only when:
 - Every count in the answer was re-run or is labelled as a subagent's count.
 - Judgement, when asked for, sits in "Assessment", apart from the facts.
 - The repositories searched are named when there is more than one, with the
-  commit read, and every temporary worktree was removed and its folder
-  deleted.
+  commit read.
 - Nothing was changed except, in the knowledge base, the case in task mode,
   `docs/codebase/` on request or for a reusable explanation, and `INDEX.md`;
   the registry on the user's yes; and, when the docs root is inside a
