@@ -30,8 +30,8 @@ read what another skill wrote:
 - else the language its cards are already written in;
 - else English.
 
-Every file a skill writes here follows it — cards, research, plans, reviews,
-notes — whatever language the user writes to you in. The chat follows the user.
+Every file a skill writes here follows it — cards, investigations, code
+research, plans, reviews, notes — whatever language the user writes to you in. The chat follows the user.
 Frontmatter keys and values stay as this reference defines them.
 
 ## Layout
@@ -44,8 +44,11 @@ docs/
   codebase/<topic>.md             how existing code works (research-codebase)
   cases/<YYYY-MM-DD>-<slug>/
     case.md                       the card: the knowledge, kept short
-    research.md                   the first research round
-    research-<YYYY-MM-DD>-<subject>.md   a later round
+    investigation.md              the task, investigated (investigate)
+    investigation-<YYYY-MM-DD>-<subject>.md   a later round
+    codebase.md                   what the code has for the task (research-codebase)
+    codebase-<YYYY-MM-DD>-<subject>.md        a later round
+    research*.md                  an older case's research, before investigate existed
     plan.md                       the first plan
     plan-<YYYY-MM-DD>-<subject>.md       a later plan
     architecture.md               optional
@@ -63,7 +66,7 @@ One case holds one problem, change, or question, with everything done about it.
 
 - **Reuse before you create.** When the request is about the same problem as an
   existing case — the same error, the same migration, the same component —
-  continue that case: add a research round, a plan, a service. The same error
+  continue that case: add an investigation round, a plan, a service. The same error
   showing up in another service is the same case.
 - **Create** a case only when nothing in the index covers the subject. The slug
   is `<YYYY-MM-DD>-<ticket if any>-<short-kebab-subject>`, dated the day the
@@ -97,7 +100,7 @@ updated: 2026-07-08
 What was observed, where, and how bad. Quote error texts exactly.
 
 ## Findings
-The few facts that matter, with sources. Details: research.md.
+The few facts that matter, with sources. Details: investigation.md, codebase.md.
 
 ## Decision
 What was chosen and why, in a few lines. Details: plan.md.
@@ -116,7 +119,7 @@ Frontmatter rules, so that `reindex.sh` and `grep` can read it:
 - `kind`: `incident`, `error`, `logs`, `upgrade`, `feature`, `review`, `infra`,
   or `question`.
 - `status`:
-  - `open` — being researched or planned;
+  - `open` — being investigated, researched, or planned;
   - `in-progress` — being implemented; for a plan with phases, until the
     last phase, even while earlier phases are in review or merged;
   - `in-review` — a pull request is open, and for a plan with phases it is the
@@ -187,8 +190,9 @@ Every skill starts here, before it reads code or writes anything:
 ## One fact, one place
 
 A finding is written once, in the file that owns it: how the code works in
-`codebase/`, the task's findings in `research*.md`, the choice in the plan,
-the state in the card. Other files link to it and add only what is new to them.
+`codebase/`, the task's findings in `investigation*.md`, what the code has for
+the task in the case's `codebase*.md`, the choice in the plan, the state in the
+card. Other files link to it and add only what is new to them.
 When a case covers the subject, anything else that keeps notes for you, such as
 a memory file, gets a pointer to the case, not a copy of it.
 
@@ -205,5 +209,6 @@ a memory file, gets a pointer to the case, not a copy of it.
 
 ## What never goes into the knowledge base
 
-Secrets, tokens, passwords, and personal data from logs or databases. Quote an
-error text, not the token or the user it carried.
+Secrets: tokens, passwords, keys, and anything else that grants access. Quote
+an error text, not the token it carried. Data about colleagues, customers, or
+users is fine when the task needs it.

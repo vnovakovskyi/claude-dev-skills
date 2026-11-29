@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Main workflow phase 2. Turn research into a scoped plan split into small, verifiable phases, for a feature, a fix, an upgrade, or a migration. Writes plan.md into a case of the knowledge base. No implementation.
+description: Main workflow phase 3. Turn the investigation of the task and the research of its code into a scoped plan split into small, verifiable phases, for a feature, a fix, an upgrade, or a migration. Writes plan.md into a case of the knowledge base. No implementation.
 argument-hint: <what should be planned>
 disable-model-invocation: true
 ---
@@ -17,9 +17,9 @@ User request / topic:
 
 Convert research into a clear, scoped, executable plan before coding starts.
 
-This is the main line after `research`. The research can also come from
-`research-codebase` notes and from the current conversation (see "Required
-inputs").
+This is the main line after `investigate` and `research-codebase`. The research
+can also come from `docs/codebase/` notes and from the current conversation
+(see "Required inputs").
 
 Optional supporting phases may exist:
 
@@ -65,7 +65,9 @@ created, and why. Below, "the case" means `docs/cases/<that slug>/`.
 
 Before planning, read:
 
-- the case's `case.md` and its latest `research*.md`;
+- the case's `case.md`, its latest `investigation*.md`, and its latest
+  `codebase*.md` (an older case has `research*.md` in place of the
+  investigation);
 - `docs/codebase/` notes on the same subject;
 - the case's `architecture.md` and `data-model.md`, when present;
 - other cases the card lists under `related`, and any case the index shows for
@@ -73,16 +75,22 @@ Before planning, read:
 
 The research may live in different places:
 
-- **In the case** (`research*.md`): use it.
+- **In the case** (`investigation*.md`, `codebase*.md`, or an older case's
+  `research*.md`): use it. When the task touches existing code and the case
+  has an investigation but neither a `codebase*.md` nor a fresh
+  `docs/codebase/` note that the investigation names, say so, and recommend
+  `/dev-skills:research-codebase` before you plan; go on without it only when
+  the user says so.
 - **Only in `docs/codebase/` notes or in this conversation** (for example,
-  after `/dev-skills:research-codebase`): write it into the case as
-  `research.md` (or `research-<YYYY-MM-DD>-<subject>.md` when the case already
-  has one). Say at the top which notes and which conversation it comes from,
-  and keep only what the plan needs. Tell the user you did this.
-- **Nowhere**: ask the user to run `/dev-skills:research` (or
-  `/dev-skills:research-codebase` for a question about how the code works)
-  first. Write a rough plan with a short research section inside it only when
-  the user explicitly asks for a fast plan.
+  after `/dev-skills:research-codebase` in question mode): write what it says
+  about the code into the case as `codebase.md`, linking the notes rather than
+  copying them, and what it says about the task, if anything, as
+  `investigation.md` (a later round: the dated name). Say at the top of each
+  which notes and which conversation it comes from, and keep only what the plan
+  needs. Tell the user you did this.
+- **Nowhere**: ask the user to run `/dev-skills:investigate` first, then
+  `/dev-skills:research-codebase`. Write a rough plan with a short research
+  section inside it only when the user explicitly asks for a fast plan.
 
 ## Planning principles
 
@@ -150,7 +158,7 @@ phases. The phases keep every part of the template.
 
 **Date:** <YYYY-MM-DD>
 **Repos:** <repo> `<base branch>` `<short commit>` <access: write / read only> (one per repository; `implement` starts each phase's branch from that base)
-**Inputs:** <research files, codebase notes, related cases>
+**Inputs:** <investigation, code research, codebase notes, related cases>
 
 ## 0. Prior work
 

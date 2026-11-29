@@ -40,11 +40,12 @@ echo <case slug> > docs/.approved
 Implementation is approved when all of this holds:
 
 - `docs/.active` names a case;
-- that case's folder, `docs/cases/<slug>/`, has a `research*.md` and a
+- that case's folder, `docs/cases/<slug>/`, has an `investigation*.md` or a
+  `codebase*.md` (a case from before `investigate`: a `research*.md`), and a
   `plan*.md`;
 - `docs/.approved` holds the same slug.
 
-When `/dev-skills:research` moves on to another case, `docs/.active` changes and
+When `/dev-skills:investigate` moves on to another case, `docs/.active` changes and
 the old approval no longer applies, so each case needs its own.
 
 Claude is blocked from writing `docs/.approved` at all times, before and after

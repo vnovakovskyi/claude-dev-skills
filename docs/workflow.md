@@ -1,7 +1,7 @@
 # The workflow
 
 ```text
-research → plan → implement → pr
+investigate → research-codebase → plan → implement → pr
 ```
 
 ## How the workflow keeps Claude from coding too early
@@ -39,9 +39,28 @@ they disagree, so work done by hand or in another session is not redone.
 Run Claude Code inside your project and start with:
 
 ```text
-/dev-skills:research <idea, feature, problem, or change to research>
+/dev-skills:investigate <the task in your own words, or a ticket key or link>
+/dev-skills:research-codebase
 /dev-skills:plan <what should be planned>
 ```
+
+Each step reads what the one before it wrote into the case:
+
+- `investigate` works out the task: what is asked, why, for whom, the
+  acceptance criteria, the risks, and what is still unclear. A ticket is read
+  with whatever tool your session has for the tracker; without one, it asks you
+  to paste the ticket's text. It splits the unknowns into questions the code can
+  answer and questions only a person can, and writes `investigation.md`.
+- `research-codebase`, run without a question, takes the case's questions for
+  the code and finds what the code already has for the task: an existing
+  implementation, work already started on branches or in pull requests, how the
+  flow works today, and where the change will land. It writes `codebase.md`,
+  and says whether to plan, go back to the task, or stop because the task is
+  already done.
+- `plan` builds on both.
+
+Skip `research-codebase` when there is no code yet: `investigate` says so in
+its recommendation.
 
 Review the plan in the case folder, then implement it phase by phase:
 
@@ -60,14 +79,16 @@ you are ready for the next phase.
 /dev-skills:research-codebase <question about the code>
 ```
 
-`research` thinks about the task. `research-codebase` explains the code as it
-is: where something lives, how a flow runs from its entry point to its side
-effects, why a line is the way it is (from `git log` and `git blame`). Use it
-whenever you want to understand a part of the code, inside the workflow or
-outside it.
+With a question, `research-codebase` explains the code as it is: where
+something lives, how a flow runs from its entry point to its side effects, why
+a line is the way it is (from `git log` and `git blame`). Use it whenever you
+want to understand a part of the code, inside the workflow or outside it.
 
-It is read-only. It answers in the chat, backs every statement with a file and
-line, and says what it could not confirm. It describes the code without
+It changes no code and no checkout: it fetches, and reads the latest code
+straight from git's objects (`git show`, `git grep`) — no checkout, nothing
+written — or a checkout in place when the question or the task is about the
+uncommitted work in it. It answers in the chat, backs every
+statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
 it, and it gives that judgement in a section of its own, apart from the facts.
@@ -82,7 +103,7 @@ tell how old the description is. The file goes into the folder you started
 Claude in, not into the repository you asked about, so it never shows up in a
 diff. When that folder is itself a repository, the skill adds `docs/`
 to the repository's local `.git/info/exclude`, which is personal and never
-committed. `research` reads that folder as context for a task.
+committed. `investigate` and `plan` read that folder as context for a task.
 
 ## The optional skills
 
@@ -93,7 +114,7 @@ committed. `research` reads that folder as context for a task.
 
 Use them whenever they help:
 
-- After research, before planning.
+- After the investigation and the code research, before planning.
 - Inside an existing service, to document or review its current architecture.
 - Inside an existing service, to review or redesign its data model.
 - Before a migration or a refactoring.
@@ -112,7 +133,8 @@ docs/
   codebase/<topic>.md              how existing code works (research-codebase)
   cases/<YYYY-MM-DD>-<slug>/
     case.md                        the card: problem, findings, decision, outcome, lessons
-    research.md                    research
+    investigation.md               the task (investigate)
+    codebase.md                    what the code has for the task (research-codebase)
     plan.md                        the plan
     architecture.md                optional
     data-model.md                  optional
@@ -129,9 +151,10 @@ service, the work continues in the same case.
   reading it in full only when the search finds nothing or the index is short,
   greps the cards for the request's error texts, services, and tickets, and
   reports what it found as "Prior work".
-- `research` picks the case, continuing a matching one or creating a new one,
-  and writes `docs/.active`.
-- `plan`, `architecture`, and `data-model` write into the active case;
+- `investigate` picks the case, continuing a matching one or creating a new
+  one, and writes `docs/.active`.
+- `research-codebase` (without a question), `plan`, `architecture`, and
+  `data-model` write into the active case;
   `implement` marks it `in-progress`; `pr` records the pull request, the
   outcome, and the lessons, and marks it `in-review`. A later skill that finds
   the pull request merged marks it `solved`. A case whose plan has several
@@ -270,7 +293,9 @@ status update upward, a handoff to the testers, a request to a colleague.
 
 Name the recipient (name and role, or how they relate to you), the channel, and
 what the message is about. The skill takes the facts from the conversation, so
-it fits right after `research` or `research-codebase`. It shapes the length and
+it fits right after `investigate` or `research-codebase`: the questions for
+people that `investigate` lists are a ready start for a message to the product
+owner. It shapes the length and
 tone to the channel and the person, and writes the text the way a person writes
 it in that language: no typography a keyboard does not produce, no template
 openers and closers, no headings or bold in a message to a person. The rules
@@ -295,8 +320,9 @@ it: from existing metrics, traces, application and load-balancer logs, the
 store's own statistics, or a few read requests to a public endpoint. It only
 reads, keeps the load light, and never writes to a production system. When a
 source needs a sign-in, it tells you the exact command as soon as it knows and
-goes on with what it can reach. Raw logs are reduced to counts and deleted, so
-no personal data is kept.
+goes on with what it can reach. Raw logs are reduced to counts and deleted;
+the lines of the one person or request a question is about may be kept when the
+task needs them.
 
 The answer names the source, query, and time window of every value, shows the
 arithmetic of what it derived, lists the caveats (bots, sampling, one-day
@@ -347,5 +373,5 @@ system or you ask to measure something in production, and `update-memory` when
 you ask to save, remember, or tidy up what was learned.
 
 Every command carries the plugin's name. Short names such as `plan` or
-`research` are easy to collide with, both with built-in commands and with other
+`investigate` are easy to collide with, both with built-in commands and with other
 skills you have installed. The `dev-skills:` prefix rules that out.

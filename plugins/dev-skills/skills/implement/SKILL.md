@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Main workflow phase 3. Implement one phase at a time from the plan of the active case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
+description: Main workflow phase 4. Implement one phase at a time from the plan of the active case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
 argument-hint: "<optional: a specific phase from the plan>"
 disable-model-invocation: true
 ---
@@ -150,7 +150,7 @@ question.
 Before editing any files, read fully:
 
 - the plan (required, no limit/offset — you need complete context)
-- the card and the case's `research*.md`
+- the card, the case's `investigation*.md` and `codebase*.md` (an older case: `research*.md`)
 - the case's `architecture.md` and `data-model.md`, if present
 
 On the first phase, set the card's status to `in-progress`, set `updated`, and

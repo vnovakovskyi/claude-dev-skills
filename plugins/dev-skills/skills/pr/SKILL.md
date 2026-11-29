@@ -90,7 +90,8 @@ Before changing anything, find out:
   knowledge-base case if there is one — the one in `docs/.active` of the folder
   Claude was started in, or one whose card names this branch's repository and
   work (see `../../references/knowledge-base.md` from this skill's base
-  directory). Read its `case.md`, `research*.md`, and `plan*.md`.
+  directory). Read its `case.md`, `investigation*.md`, `codebase*.md`, and
+  `plan*.md` (an older case: `research*.md`).
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.
 

@@ -94,7 +94,7 @@ submitting:
   file-writing commands and source edits are blocked until approval, and
   `docs/.approved` is blocked always. To check the approved path, create
   `docs/.active` and `docs/.approved` holding `c1`, plus
-  `docs/cases/c1/research.md` and `docs/cases/c1/plan.md`, and the source edit
+  `docs/cases/c1/investigation.md` and `docs/cases/c1/plan.md`, and the source edit
   passes.
 
 - **Knowledge-base index (`plugins/dev-skills/scripts/reindex.sh`):** run it on
@@ -117,7 +117,7 @@ submitting:
   - The frontmatter must be valid YAML: quote a value that contains `: `.
   - When a skill names another skill's command, it uses the full form:
     `/dev-skills:plan`, not `/plan`.
-  - Keep the "research → plan → implement" philosophy: skills should avoid
+  - Keep the "investigate → research-codebase → plan → implement" philosophy: skills should avoid
     jumping to implementation early, and the workflow stays **soft** by default
     (phased plans + human pauses), with the gate as optional hard enforcement.
 - **The gate stays opt-in twice:** it is a separate plugin, and it does nothing

@@ -17,6 +17,13 @@ To see which version you have installed, run `claude plugin list`.
 
 ### Added
 
+- `research-codebase` is phase 2 of the main line. Run without a question
+  after `investigate`, it takes the case's questions for the code and finds
+  what the code already has for the task: an existing implementation, work
+  already started on branches, in commits, or in pull requests, how the flow
+  works today, and where the change will land. It writes `codebase.md` into
+  the case and recommends planning, going back to the task, or stopping when
+  the task is already done. With a question, it works as before.
 - `prod-evidence` measures a number in the running system instead of
   estimating it — a size, a rate, a count of distinct pages, a share of bot
   traffic, how full a store is — read-only, from metrics, traces, logs, the
@@ -32,7 +39,30 @@ To see which version you have installed, run `claude plugin list`.
 
 ### Changed
 
-- `pr`, `research`, `research-codebase`, and `update-memory` give `reindex.sh`
+- **Breaking:** `research` is renamed `investigate`, and the main line is now
+  `investigate → research-codebase → plan → implement → pr`. `investigate`
+  works out the task — a ticket from any issue tracker, read with whatever tool
+  the session has for it or pasted by the user, or a request in the chat — and
+  writes `investigation.md` instead of `research.md`. It no longer looks into
+  the code beyond naming the areas the task touches: it splits the unknowns
+  into questions for the code and questions for people, and adds the task's
+  acceptance criteria. `/dev-skills:research` no longer exists.
+- `plan`, `implement`, `pr`, `architecture`, `data-model`, and the phase gate
+  read `investigation*.md` and `codebase*.md`, and still read `research*.md` in
+  cases written before the change.
+- `research-codebase` reads the latest code instead of the local checkout: it
+  fetches, and reads `origin/<default>` (or the task's branch, pull request, or
+  stash) straight from git's objects (`git show`, `git grep`), with no
+  checkout, so a checkout on an old branch, or one
+  another session is working in, is never switched or read by mistake. Looking
+  for work already started, it also checks the remote's branches, other
+  worktrees, and stashes, and searches for the ticket's full key.
+- `investigate` writes a later round in a case as what changed since the
+  earlier rounds, not as a repeat of them.
+- The knowledge base keeps out secrets only. Data about colleagues, customers,
+  or users may go in when the task needs it.
+
+- `pr`, `investigate`, `research-codebase`, and `update-memory` give `reindex.sh`
   its full path (`${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh`). Without it a
   skill could not always find the script and edited `docs/INDEX.md` by hand,
   which the knowledge base now forbids outright.
@@ -89,7 +119,7 @@ To see which version you have installed, run `claude plugin list`.
   a phase's `Outcome` line in the card stays under about 200 characters, with
   the evidence next to the plan's checkboxes.
 - `research-codebase` saves an answer about how to solve a task into a case as
-  well, so `plan` can start from it without a separate `research` run.
+  well, so `plan` can start from it without a separate `investigate` run.
 - `implement` has one report shape instead of two, written in your language.
 - `review-pr` on a pull request written in the same session hands the code
   review to a subagent that has not seen the work, and does not repeat the

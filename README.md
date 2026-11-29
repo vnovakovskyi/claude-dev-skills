@@ -2,15 +2,16 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A [Claude Code](https://code.claude.com) plugin that makes Claude research and
-plan before it writes code, and then turns the finished work into a pull request.
+A [Claude Code](https://code.claude.com) plugin that makes Claude understand the
+task and the code before it writes any, plan the work, and then turn the
+finished work into a pull request.
 
 ```text
-research → plan → implement → pr
+investigate → research-codebase → plan → implement → pr
 ```
 
-Each step is a command. `research` and `plan` write a document into your
-project's `docs/` folder, so you can read it, correct it, and decide when to move
+Each step is a command. `investigate`, `research-codebase`, and `plan` write a
+document into your project's `docs/` folder, so you can read it, correct it, and decide when to move
 on. `implement` then builds the plan one phase at a time.
 
 ## Requirements
@@ -35,7 +36,7 @@ In a Claude Code session:
 /plugin install dev-skills@novakovskyi-dev-skills
 ```
 
-Type `/` and the commands appear as `/dev-skills:research`, `/dev-skills:plan`,
+Type `/` and the commands appear as `/dev-skills:investigate`, `/dev-skills:plan`,
 and so on. The plugin adds skills only: no hooks, no servers.
 
 From a shell, the same two commands start with `claude plugin` instead of
@@ -73,9 +74,9 @@ Want a change before it is released? See
 
 | Command | What it does | Writes |
 |---|---|---|
-| `/dev-skills:research` | Thinks through an idea, a feature, or a problem before anything is planned, starting from what earlier cases already found. | `research.md` and `case.md` in a case |
-| `/dev-skills:research-codebase` | Answers a question about the existing code: where something is, how it works, why it behaves that way. | the chat; `docs/codebase/<topic>.md` in the folder you started Claude in, when you ask |
-| `/dev-skills:plan` | Turns the research into a scoped plan, split into small phases with success criteria. | `plan.md` in the case |
+| `/dev-skills:investigate` | Works out the task — a ticket, a request in the chat, an idea, a problem — before its code is looked at, starting from what earlier cases already found. | `investigation.md` and `case.md` in a case |
+| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the folder you started Claude in when you ask |
+| `/dev-skills:plan` | Turns the investigation and the code research into a scoped plan, split into small phases with success criteria. | `plan.md` in the case |
 | `/dev-skills:implement` | Implements one phase of the plan on its own branch, runs its checks, hands off to `pr` when you agree, and pauses for your verification. | code |
 | `/dev-skills:architecture` | Optional. Documents, reviews, or proposes an architecture. | `architecture.md` in a case |
 | `/dev-skills:data-model` | Optional. Documents, reviews, or redesigns a data model. | `data-model.md` in a case |
@@ -95,25 +96,28 @@ matters in plain words.
 Run Claude Code inside your project:
 
 ```text
-/dev-skills:research <idea, feature, problem, or change to research>
+/dev-skills:investigate <the task in your own words, or a ticket key or link>
+/dev-skills:research-codebase
 /dev-skills:plan <what should be planned>
 /dev-skills:implement
 /dev-skills:pr
 ```
 
-`research` and `plan` never write code. `implement` does one phase of the plan,
+`investigate`, `research-codebase`, and `plan` never write code. `implement` does one phase of the plan,
 runs that phase's checks, and waits for you before it starts the next one. The
 step from planning to coding is always yours to take.
 
-To understand the existing code, ask about it at any point:
+To understand the existing code, ask `research-codebase` about it at any point:
 
 ```text
 /dev-skills:research-codebase <question about the code>
 ```
 
-It answers in the chat with the files and lines to look at, and changes nothing.
+It answers in the chat with the files and lines to look at. It changes nothing
+in your checkout: it fetches, and reads the latest code straight from git, or
+your checkout in place when you ask about your own uncommitted work.
 Add `save` to keep the answer in `docs/codebase/` of the folder you started
-Claude in, where `research` reads it later. It never lands in the repository's
+Claude in, where `investigate` and `plan` read it later. It never lands in the repository's
 changes: when that folder is a repository, the skill lists `docs/` in its
 personal `.git/info/exclude`.
 

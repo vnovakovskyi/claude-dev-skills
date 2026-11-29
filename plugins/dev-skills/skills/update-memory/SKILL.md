@@ -27,7 +27,7 @@ knowledge base, Claude's memory, and the project's own notes — in three modes:
 - **optimize** — the request starts with `optimize`: tidy the stores up, as
   `references/optimize.md` describes.
 
-Text after the mode narrows it: a subject ("the FS-1006 pull request"), a store
+Text after the mode narrows it: a subject ("the ABC-123 pull request"), a store
 ("memory"), or one thing to keep ("remember that deploys freeze on Fridays").
 
 ## Hard rules
@@ -65,11 +65,11 @@ Text after the mode narrows it: a subject ("the FS-1006 pull request"), a store
   says, but a case is closed with a status, never deleted, two cases are
   merged only on the user's yes, and a memory entry is deleted only where
   `references/optimize.md` allows it.
-- **Nothing secret, nothing personal.** No tokens, passwords, keys, or
-  connection strings, and no personal data from logs or databases. Quote an
-  error text, not the user or the token it carried. What the user tells you
-  about themselves — their role, preferences, circumstances — is not this: it
-  goes to memory (Step 3).
+- **Nothing secret.** No tokens, passwords, keys, or connection strings. Quote
+  an error text, not the token it carried. Data about colleagues, customers, or
+  users is kept when the work needs it, as the knowledge-base reference says.
+  What the user tells you about themselves — their role, preferences,
+  circumstances — goes to memory (Step 3).
 - **Local only.** This skill writes files. It never commits, pushes, posts,
   sends, or comments anywhere, and starts no new work.
 
@@ -116,7 +116,7 @@ compaction included. Collect each of these that happened:
   known.
 
 Then check what is already stored: the skills that ran in this session (`pr`,
-`review-pr`, `research`, …) may have saved part of it, and so may you, earlier
+`review-pr`, `investigate`, …) may have saved part of it, and so may you, earlier
 in this session. Keep only what is new or changed: what is already stored is
 not written again, and not reported as saved.
 
@@ -125,7 +125,7 @@ Leave out what does not need saving:
 - what the code, the git history, the pull request, or the ticket already
   records;
 - what mattered only inside this conversation;
-- secrets, and personal data from logs or databases.
+- secrets.
 
 `record` saves; it does not tidy. A problem you notice in a store on the way —
 a duplicate, an index line to a missing file, a stale entry that this session
@@ -162,7 +162,7 @@ Collect what is wrong, missing, or settled:
   to the case, not the reasoning, the numbers, or the details. When the project's rules ask
   for more in that line (an id, the evidence), give it.
 - Inside a case, a fact is written once: in the card when it is one of the few
-  that matter, otherwise in `research.md`, which the card links to — not in
+  that matter, otherwise in `investigation.md` or `codebase.md`, which the card links to — not in
   both.
 - A correction that rests on something the case found — "don't propose X
   again, we tried it" — is split. What was tried and what happened is a

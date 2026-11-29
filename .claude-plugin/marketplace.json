@@ -4,7 +4,7 @@
     "name": "Vadym Novakovskyi",
     "url": "https://github.com/vnovakovskyi"
   },
-  "description": "Claude Code skills for a research → plan → implement development workflow, with an optional hard gate.",
+  "description": "Claude Code skills for an investigate → research-codebase → plan → implement development workflow, with an optional hard gate.",
   "plugins": [
     {
       "name": "dev-skills",

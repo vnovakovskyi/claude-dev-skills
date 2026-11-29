@@ -19,8 +19,8 @@ Analyze or design architecture without immediately coding.
 
 This skill can be used in two modes:
 
-1. **New idea / after research**  
-   Create a proposed architecture based on the case's research.
+1. **New idea / after investigation**  
+   Create a proposed architecture based on the case's investigation and code research.
 
 2. **Existing service / existing codebase**  
    Reverse-engineer, document, review, and improve the current architecture.
@@ -49,7 +49,7 @@ existing service). Below, "the case" means `docs/cases/<slug>/`.
    - New architecture design, or
    - Existing architecture review.
 2. Read relevant docs:
-   - the case's `case.md`, `research*.md`, and `plan*.md`, if present.
+   - the case's `case.md`, `investigation*.md`, `codebase*.md`, and `plan*.md` (an older case: `research*.md`), if present.
    - Existing README/docs.
 3. Inspect source code and infrastructure if this is an existing service.
 4. Identify modules, boundaries, dependencies, external systems, data flows, and runtime/deployment model.
