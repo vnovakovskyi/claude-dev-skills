@@ -141,6 +141,18 @@ git -C "$P/inner" remote add origin git@github.com:org/inner.git
 git -C "$P/inner" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
 check "a tracked knowledge base above keeps the gate on" 2 "$(write "$P/inner/src/A.java" "$P/inner")" "$NONE"
 
+echo "# marker in a repository, nothing above"
+R="$T/lone"
+mkdir -p "$R/docs" "$R/src"
+echo guide > "$R/docs/guide.md"
+touch "$R/.claude-phase-gate"
+git -C "$R" init -q -b main
+check "a repository's own docs/ stays closed before approval" 2 "$(write "$R/docs/guide.md" "$R")" "$NONE"
+mkdir -p "$T/fresh/src"
+touch "$T/fresh/.claude-phase-gate"
+check "with the marker, a source edit there is blocked" 2 "$(write "$T/fresh/src/A.java" "$T/fresh")" "$NONE"
+check "a new knowledge base in a docs/ that does not exist yet is open" 0 "$(write "$T/fresh/docs/cases/c9/plan.md" "$T/fresh")" "$NONE"
+
 echo "# off"
 mkdir -p "$T/plain/proj"
 check "no marker anywhere: the gate is off" 0 "$(write "$T/plain/proj/a.txt" "$T/plain/proj")" "$NONE"

@@ -134,6 +134,14 @@ fi
 TARGET="$(physical "$TARGET")"
 DOCS="$(docs_root_for "$TARGET")"
 
+# Whether DOCS may be edited before approval: a knowledge base, or a docs/ that
+# does not exist yet. The ./docs fallback can be a repository's own docs/, which
+# stays closed.
+DOCS_OPEN=1
+if [[ -d "$DOCS" && ! -d "$DOCS/cases" ]] && ! ls "$DOCS" 2>/dev/null | grep -qx 'INDEX.md'; then
+  DOCS_OPEN=0
+fi
+
 # The approval file belongs to the user. Claude may never write it, whether
 # the gate is on here or not.
 case "$TOOL_NAME" in
@@ -231,7 +239,7 @@ is_allowed_planning_path() {
     */../*) ;;
     *)
       case "$TARGET" in
-        "$DOCS"/*) return 0 ;;
+        "$DOCS"/*) [[ "$DOCS_OPEN" == 1 ]] && return 0 ;;
       esac
       ;;
   esac
