@@ -59,11 +59,16 @@ no shared pointer to "the case in progress". Find the case in this order, and
 say which one you took and why:
 
 1. the case named in `$ARGUMENTS`, by slug or by ticket key;
-2. the case whose card lists the current branch in `branches` (see the card's
-   fields below);
-3. the case this conversation has been working on;
+2. the case of the task this conversation is working on now — when the
+   conversation has moved on to another task, that task's case, not the
+   earlier one;
+3. the case whose card lists the current branch in `branches` (see the card's
+   fields below) — this is how a new session picks up work in progress;
 4. a case the index shows for the same subject (see "A case is a subject, not
    a ticket").
+
+When the conversation's case and the branch's case differ, say so, and ask
+which one the work belongs to.
 
 When none fits, the skills that start work (`investigate`, `research-codebase`
 in task mode, `plan`, `architecture`, `data-model`) and the ones that file

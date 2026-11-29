@@ -171,9 +171,11 @@ service, the work continues in the same case.
   reports what it found as "Prior work".
 - `investigate` picks the case, continuing a matching one or creating a new
   one. There is no shared "case in progress", because several sessions may
-  work at once: a skill takes the case you name, else the one whose card lists
-  the current branch (`branches`, filled in by `implement`), else the one the
-  conversation is about, and says which it took.
+  work at once: a skill takes the case you name, else the one the
+  conversation is working on now (after you move to another task in the same
+  conversation, that task's), else the one whose card lists the current branch
+  (`branches`, filled in by `implement` and `pr`) — how a new session picks up
+  work in progress — and says which it took, asking when they differ.
 - `research-codebase` (without a question), `plan`, `architecture`, and
   `data-model` write into that case;
   `implement` marks it `in-progress`; `pr` records the pull request, the

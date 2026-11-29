@@ -60,6 +60,10 @@ does not try to read where a command writes. From a folder that is no
 checkout — the folder that holds the repositories — a file-writing command is
 blocked. Enter the approved checkout first, in a command of its own
 (`cd repo`); the working directory then stays there, and its writes pass.
+Claude Code keeps a `cd` only inside the session's working directories, so the
+repository must be one of them: start the session in the repository or in the
+folder that holds it, or add it as a working directory. Edits with the edit
+tools are judged by the file's own checkout and need none of this.
 
 Another branch — another task, or a session that has not started a branch
 yet — stays blocked.

@@ -69,9 +69,10 @@ To see which version you have installed, run `claude plugin list`.
   one it uses.
 - **Breaking:** there is no shared `docs/.active` any more, so parallel
   sessions no longer overwrite each other's case. A skill takes the case you
-  name, else the one whose card lists the current branch in the new
-  `branches` field (`<repo>:<branch>`, added by `implement` and `pr`), else the
-  one the conversation is about.
+  name, else the one the conversation is working on now, else the one whose
+  card lists the current branch in the new `branches` field
+  (`<repo>:<branch>`, added by `implement` and `pr`), and asks when the last
+  two differ.
 - **Breaking:** phase-gate approves branches, not a single active case.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it

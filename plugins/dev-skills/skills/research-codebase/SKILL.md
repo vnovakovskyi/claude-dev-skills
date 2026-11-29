@@ -1,7 +1,7 @@
 ---
 name: research-codebase
 description: Main workflow phase 2, and a question tool at any time. After investigate, it finds what the code already has for the case's task — an implementation, work already started on branches or in pull requests, how the affected flow works, the places the change will touch — and writes it into the case. On its own, it answers a question about the code — where something lives, how a flow works, why the code behaves the way it does, and, when asked, how big a change would be — in the chat, saving it to docs/codebase/<topic>.md of the knowledge base when asked. Every claim has file:line evidence. Never writes inside a repository's tracked files. Read-only, no implementation.
-argument-hint: '<nothing, to research the code for the case of this branch or conversation; a case or ticket; or a question about the code, adding "save" to keep the answer in the knowledge base>'
+argument-hint: '<nothing, to research the code for the case of this conversation or branch; a case or ticket; or a question about the code, adding "save" to keep the answer in the knowledge base>'
 disable-model-invocation: true
 ---
 
@@ -30,14 +30,14 @@ in one of two modes.
 
 **Pick the mode.**
 
-- Task mode when `$ARGUMENTS` is empty and the case of this branch or
-  conversation (see "Which case" in the reference) has an `investigation*.md`,
+- Task mode when `$ARGUMENTS` is empty and the case "Which case" in the
+  reference finds (this conversation's, or the current branch's) has an `investigation*.md`,
   a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a
   case, a ticket, or a task
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
-- Empty `$ARGUMENTS` and no case for this branch or conversation: ask what to
+- Empty `$ARGUMENTS` and no case for this conversation or branch: ask what to
   research.
 
 Say in one line which mode you took and, in task mode, which case.

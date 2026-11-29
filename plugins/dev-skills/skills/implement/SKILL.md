@@ -23,7 +23,7 @@ scope expansion.
 
 Read `../../references/knowledge-base.md` (from this skill's base directory)
 first. The case is the one its "Which case" finds — named in `$ARGUMENTS`,
-or listing the current branch, or this conversation's; its plan is the newest
+or this conversation's, or listing the current branch; its plan is the newest
 `plan*.md` in `docs/cases/<slug>/`.
 Below, "the plan" means that file, and "the card" means the case's `case.md`.
 

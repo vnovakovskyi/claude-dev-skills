@@ -98,6 +98,15 @@ docs_root_for() {
       esac
     done < <(jq -r '.knowledgeBases[]? | .path as $p | ([$p] + (.covers // []))[] | [$p, .] | @tsv' "$REGISTRY" 2>/dev/null || true)
   fi
+  # A write that creates a knowledge base names it: <dir>/docs/cases/…,
+  # <dir>/docs/codebase/…, <dir>/docs/INDEX.md, or <dir>/docs/.version.
+  if [[ -z "$best" ]]; then
+    case "$target" in
+      */docs/cases/*) best="${target%/docs/cases/*}/docs" ;;
+      */docs/codebase/*) best="${target%/docs/codebase/*}/docs" ;;
+      */docs/INDEX.md|*/docs/.version) best="${target%/*}" ;;
+    esac
+  fi
   if [[ -z "$best" ]]; then
     dir="$target"
     [[ -d "$dir" ]] || dir="$(dirname "$dir")"
@@ -234,6 +243,9 @@ is_allowed_planning_path() {
   # Empty path means this tool call is not file-specific.
   [[ -z "$path" ]] && return 1
 
+  # The registry of knowledge bases, which the skills write on the user's yes.
+  [[ "$TARGET" == "$(physical "$REGISTRY")" ]] && return 0
+
   # Anything inside the knowledge base, but not ../ out of it.
   case "/$TARGET/" in
     */../*) ;;
@@ -330,7 +342,7 @@ case "$TOOL_NAME" in
       echo "Phase gate blocked a shell command that may modify files before implementation approval." >&2
       echo "Before coding or file-changing shell commands are allowed, complete investigate + plan, and the user runs:" >&2
       echo "  echo <case slug> >> $DOCS/.approved" >&2
-      echo "A shell command is judged by the working directory's branch: once approved, cd into the approved checkout in a command of its own, then run the write." >&2
+      echo "A shell command is judged by the working directory's branch: once approved, cd into the approved checkout in a command of its own (it must be one of the session's working directories), then run the write; or use the edit tools." >&2
       echo "Blocked command: $COMMAND" >&2
       exit 2
     fi
