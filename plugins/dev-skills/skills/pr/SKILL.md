@@ -78,8 +78,8 @@ skill's base directory) describes:
 - what the pull request will contain: every commit and the whole diff against
   the base as it is on the remote (`git fetch origin <base>`, then
   `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only
-  the last commit. For a base that does not exist yet, compare against the default
-  branch, which it will be created from;
+  the last commit. For a base that does not exist yet, compare against the
+  default branch, which it will be created from;
 - what is uncommitted, and which of it belongs to this change;
 - whether the branch already has an open pull request (`gh pr view`). If it does,
   this run **updates** it;
@@ -173,7 +173,8 @@ Already run: <check → result>. Not run: <check, and why>.
 3. Put the body in a temporary file outside the repository, so the formatting
    survives the shell.
 4. New pull request:
-   `gh pr create --base <base> --title <title> --body-file <file>`. Add `--draft`
+   `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`
+   (`--head` keeps it independent of the folder `gh` runs in). Add `--draft`
    when the user asks for a draft or the work is not finished.
 5. Existing pull request:
    `gh pr edit <number> --title <title> --body-file <file>`. Rewrite the
