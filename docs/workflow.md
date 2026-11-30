@@ -16,12 +16,12 @@ the normal flow. The discipline lives in the skills themselves:
   actions, and a rollback, plus an explicit "Out of Scope". `plan` never writes
   code — it ends by asking you to review and then run `/dev-skills:implement`.
 - `implement` does **one phase at a time**, each on its own new branch from an
-  up-to-date base, in the task's own worktree. It implements the phase, runs the automated checks that need
-  no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
-  off to `pr`, runs the checks that need the open pull request, and then
-  **pauses and waits for you** to confirm manual verification before the next
-  phase. It reads plans in any language: it recognizes a phase's parts by what
-  they say, not by their labels.
+  up-to-date base, in a worktree of its own. It implements the phase, runs the
+  automated checks that need no pull request, ticks the `- [x]` boxes in the
+  plan, asks you before handing off to `pr`, runs the checks that need the
+  open pull request, and then **pauses and waits for you** to confirm manual
+  verification before the next phase. It reads plans in any language: it
+  recognizes a phase's parts by what they say, not by their labels.
 
 So approval is a normal conversational act (you choose to run
 `/dev-skills:implement`, and you confirm between phases) — there is no approval
@@ -75,26 +75,20 @@ you are ready for the next phase.
 
 ## Parallel sessions
 
-You can run several sessions at once, each on its own task. They never get in
-each other's way:
+You can run several sessions at once, each on its own task:
 
 - **Code.** `implement` never switches the branch of a checkout another
-  session may be using. Each task gets one git worktree — one more working
+  session may be using. A task gets its own git worktree — one more working
   folder of the same clone — next to the clone (`mono-fs-2136` next to
-  `mono`); every phase of the task gets a new branch in it from the latest
-  `origin/<base>`, and a phase that runs while another one holds the worktree
-  gets its own (`mono-fs-2136-p3`). A session that already runs in a worktree made for the task
-  works there. A branch still checked out in the shared clone from earlier is
-  left alone until you say how to go on. When the task's last pull request is
-  merged, `implement` offers to remove its worktree.
-- **A fresh base.** At the start of every run on an existing branch, and in
-  `pr` before every push, the branch first takes in what its own remote branch
-  gained (a suggestion applied on GitHub), then what the base gained: a rebase
-  while it was never pushed, a merge once it was — on whichever remote it was
-  pushed to, a fork included — so nothing needs a force-push. A stacked branch
-  follows the branch below it. Uncommitted changes that are not the change's
-  own, and a conflict that cannot be resolved cleanly, stop the run and are
-  shown to you.
+  `mono`), with a new branch from the latest `origin/<base>`. A phase that
+  runs while another session works in that worktree gets one of its own
+  (`mono-fs-2136-p3`). When the task's last pull request is merged,
+  `implement` offers to remove them.
+- **A fresh base.** Before every push, and when `implement` continues a
+  branch, the branch takes in what the base gained: a rebase while it was
+  never pushed, a merge once it was, so nothing needs a force-push. When it
+  is unclear where the branch is pushed, or a conflict cannot be resolved
+  cleanly, the skill asks you.
 - **The case.** Each session finds its case by its branch, not by a shared
   pointer (see "The knowledge base" below).
 
@@ -112,9 +106,10 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It changes no code and no checkout: it fetches, and reads the latest code from
-a temporary worktree, with hooks and filters off, that it removes afterwards, or a checkout in place when the question or the task is about the
-work in it. It answers in the chat, backs every
+It changes no code and no checkout: it fetches, and reads the latest code
+straight from git's objects (`git show`, `git grep`) — no checkout, nothing
+written — or a checkout in place when the question or the task is about the
+uncommitted work in it. It answers in the chat, backs every
 statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
@@ -200,9 +195,11 @@ service, the work continues in the same case.
   reports what it found as "Prior work".
 - `investigate` picks the case, continuing a matching one or creating a new
   one. There is no shared "case in progress", because several sessions may
-  work at once: a skill takes the case you name, else the one whose card lists
-  the current branch (`branches`, filled in by `implement`), else the one the
-  conversation is about, and says which it took.
+  work at once: a skill takes the case you name, else the one the
+  conversation is working on now (after you move to another task in the same
+  conversation, that task's), else the one whose card lists the current branch
+  (`branches`, filled in by `implement` and `pr`) — how a new session picks up
+  work in progress — and says which it took, asking when they differ.
 - `research-codebase` (without a question), `plan`, `architecture`, and
   `data-model` write into that case;
   `implement` marks it `in-progress`; `pr` records the pull request, the

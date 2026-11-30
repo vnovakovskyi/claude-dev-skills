@@ -79,7 +79,8 @@ submitting:
   registry, symlinked paths, shell commands from the folder that holds the
   repositories, a repository's own `docs/`, the working directory `/` — in a
   temporary folder, and fail on any mismatch or hang. Add a case for every
-  change of the gate's logic.
+  change of the gate's logic. They need `bash`, `jq`, `perl`, and git 2.28 or
+  newer.
 
   ```bash
   bash -n plugins/phase-gate/scripts/gate.sh
@@ -117,8 +118,8 @@ submitting:
   touches the frontmatter.
 - **Branches and worktrees** that skills create follow
   `plugins/dev-skills/references/git-worktrees.md`: a worktree per task, never
-  a branch switch in a shared checkout, and the base taken in before every
-  push. Skills point to it instead of restating it.
+  a branch switch in a checkout that is not the skill's, and the base taken in
+  before every push. Skills point to it instead of restating it.
 - **A change to the knowledge-base format** — a file renamed, a card field
   added or changed, a file retired — raises the format number in
   `plugins/dev-skills/references/knowledge-base.md` and in

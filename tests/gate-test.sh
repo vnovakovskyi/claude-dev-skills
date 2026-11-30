@@ -80,11 +80,10 @@ check "new file in a new folder passes" 0 "$(write "$S/repo/new/dir/A.java")"
 check "shell write passes" 0 "$(shell 'echo hi > src/f.txt')"
 check "docs/../ escape is blocked" 2 "$(write "$S/docs/../other/src/A.java")"
 check "other repository stays blocked" 2 "$(write "$S/other/src/A.java")"
-check "shell from parent, cd into approved repo, passes" 0 "$(shell 'cd repo && touch src/B.java' "$S")"
-check "shell from parent, git -C approved repo, passes" 0 "$(shell 'git -C repo commit -am x' "$S")"
-check "shell from parent into unapproved repo is blocked" 2 "$(shell 'touch other/src/B.java' "$S")"
-check "shell from parent, cd into unapproved repo, is blocked" 2 "$(shell 'cd other && touch src/B.java' "$S")"
-check "shell from parent without cd is blocked" 2 "$(shell 'touch repo/src/B.java' "$S")"
+check "shell write from the parent folder is blocked" 2 "$(shell 'touch repo/src/B.java' "$S")"
+check "shell from parent, cd into approved repo, is still blocked" 2 "$(shell 'cd repo && touch src/B.java' "$S")"
+check "shell from parent, git -C approved repo then a write, is blocked" 2 "$(shell 'git -C repo status && touch other/src/B.java' "$S")"
+check "shell write from inside the approved checkout passes" 0 "$(shell 'touch src/B.java' "$S/repo")"
 
 git -C "$S/repo" switch -q -c feat/y
 check "source edit on another branch is blocked" 2 "$(write "$S/repo/src/A.java")"
@@ -127,6 +126,41 @@ git -C "$S/other" add docs
 git -C "$S/other" -c user.email=t@t -c user.name=t commit -q -m docs
 check "a repository's own docs/index.md is not the knowledge base" 2 "$(write "$S/other/src/A.java" "$S/other")" "$NONE"
 check "a repository's tracked docs/ is not a planning path" 2 "$(write "$S/other/docs/guide.md" "$S/other")" "$NONE"
+
+echo "# knowledge base tracked by a parent repository"
+P="$T/shared"
+mkdir -p "$P/docs/cases/c2"
+touch "$P/docs/INDEX.md" "$P/.claude-phase-gate"
+git -C "$P" init -q -b main
+printf 'inner/\n' > "$P/.gitignore"
+git -C "$P" add .
+git -C "$P" -c user.email=t@t -c user.name=t commit -q -m kb
+mkdir -p "$P/inner/src"
+git -C "$P/inner" init -q -b feat/z
+git -C "$P/inner" remote add origin git@github.com:org/inner.git
+git -C "$P/inner" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+check "a tracked knowledge base above keeps the gate on" 2 "$(write "$P/inner/src/A.java" "$P/inner")" "$NONE"
+
+echo "# marker in a repository, nothing above"
+R="$T/lone"
+mkdir -p "$R/docs" "$R/src"
+echo guide > "$R/docs/guide.md"
+touch "$R/.claude-phase-gate"
+git -C "$R" init -q -b main
+check "a repository's own docs/ stays closed before approval" 2 "$(write "$R/docs/guide.md" "$R")" "$NONE"
+mkdir -p "$T/fresh/src"
+touch "$T/fresh/.claude-phase-gate"
+check "with the marker, a source edit there is blocked" 2 "$(write "$T/fresh/src/A.java" "$T/fresh")" "$NONE"
+check "a new knowledge base in a docs/ that does not exist yet is open" 0 "$(write "$T/fresh/docs/cases/c9/plan.md" "$T/fresh")" "$NONE"
+
+echo "# writes the skills make before a knowledge base is known"
+check "writing the registry passes" 0 "$(write "$T/registry.json" "$S/repo")"
+check "writing the registry passes with no registry yet" 0 "$(write "$T/new-registry.json" "$S/repo")" "$T/new-registry.json"
+mkdir -p "$T/up/repo2/src"
+git -C "$T/up/repo2" init -q -b main
+touch "$T/up/repo2/.claude-phase-gate"
+check "the first case of a new knowledge base next to the repository passes" 0 "$(write "$T/up/docs/cases/c1/case.md" "$T/up/repo2")" "$NONE"
+check "a source edit there is still blocked" 2 "$(write "$T/up/repo2/src/A.java" "$T/up/repo2")" "$NONE"
 
 echo "# off"
 mkdir -p "$T/plain/proj"

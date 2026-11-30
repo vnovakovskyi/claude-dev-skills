@@ -6,9 +6,11 @@
 # .claude-phase-gate file sits in the session's working directory, or in the
 # folder that holds the knowledge base of the file being edited.
 #
-# The knowledge base (the docs root) comes from the registry,
-# ~/.claude/dev-skills.json: the entry whose "covers" holds the edited file (or,
-# for a shell command, the working directory). Without one it is ./docs.
+# The knowledge base (the docs root) of the edited file — or, for a shell
+# command, of the working directory — is found the way the skills find it: the
+# registry ~/.claude/dev-skills.json (an entry covers its own "path" and its
+# "covers"), else the nearest folder upward whose docs/ is a knowledge base,
+# else ./docs of the working directory.
 #
 # While the gate is active and implementation is not approved, Claude may edit the
 # knowledge base, but source-code edits are blocked.
@@ -69,17 +71,10 @@ physical() {
 }
 
 # Whether <dir>/docs is a knowledge base: it has cases/, or an INDEX.md spelled
-# exactly so (a case-insensitive file system also matches a site's index.md),
-# and it is not a folder a repository tracks.
+# exactly so (a case-insensitive file system also matches a site's index.md).
 is_knowledge_base() {
   local dir="$1"
-  [[ -d "$dir/docs" ]] || return 1
-  [[ -d "$dir/docs/cases" ]] || ls "$dir/docs" 2>/dev/null | grep -qx 'INDEX.md' || return 1
-  if git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
-    && [[ -n "$(git -C "$dir" ls-files -- docs 2>/dev/null | head -n 1)" ]]; then
-    return 1
-  fi
-  return 0
+  [[ -d "$dir/docs/cases" ]] || ls "$dir/docs" 2>/dev/null | grep -qx 'INDEX.md'
 }
 
 # The docs root for a path, found the way the skills find it: the registry entry
@@ -102,6 +97,15 @@ docs_root_for() {
           ;;
       esac
     done < <(jq -r '.knowledgeBases[]? | .path as $p | ([$p] + (.covers // []))[] | [$p, .] | @tsv' "$REGISTRY" 2>/dev/null || true)
+  fi
+  # A write that creates a knowledge base names it: <dir>/docs/cases/…,
+  # <dir>/docs/codebase/…, <dir>/docs/INDEX.md, or <dir>/docs/.version.
+  if [[ -z "$best" ]]; then
+    case "$target" in
+      */docs/cases/*) best="${target%/docs/cases/*}/docs" ;;
+      */docs/codebase/*) best="${target%/docs/codebase/*}/docs" ;;
+      */docs/INDEX.md|*/docs/.version) best="${target%/*}" ;;
+    esac
   fi
   if [[ -z "$best" ]]; then
     dir="$target"
@@ -138,6 +142,14 @@ else
 fi
 TARGET="$(physical "$TARGET")"
 DOCS="$(docs_root_for "$TARGET")"
+
+# Whether DOCS may be edited before approval: a knowledge base, or a docs/ that
+# does not exist yet. The ./docs fallback can be a repository's own docs/, which
+# stays closed.
+DOCS_OPEN=1
+if [[ -d "$DOCS" && ! -d "$DOCS/cases" ]] && ! ls "$DOCS" 2>/dev/null | grep -qx 'INDEX.md'; then
+  DOCS_OPEN=0
+fi
 
 # The approval file belongs to the user. Claude may never write it, whether
 # the gate is on here or not.
@@ -204,39 +216,14 @@ key_approved() {
   return 1
 }
 
-# The folder a shell command works in when it starts by entering one:
-# "cd <dir> && …", "cd <dir>; …", or "git -C <dir> …". Empty otherwise.
-command_dir() {
-  local cmd="$1" dir=""
-  if [[ "$cmd" =~ ^[[:space:]]*cd[[:space:]]+(\"[^\"]+\"|\'[^\']+\'|[^[:space:]\;\&\|]+)[[:space:]]*(\&\&|\;) ]]; then
-    dir="${BASH_REMATCH[1]}"
-  elif [[ "$cmd" =~ ^[[:space:]]*git[[:space:]]+-C[[:space:]]+(\"[^\"]+\"|\'[^\']+\'|[^[:space:]\;\&\|]+) ]]; then
-    dir="${BASH_REMATCH[1]}"
-  fi
-  dir="${dir#[\"\']}"
-  dir="${dir%[\"\']}"
-  [[ -n "$dir" ]] || return 1
-  case "$dir" in
-    /*) ;;
-    "~"|"~/"*) dir="$(expand_home "$dir")" ;;
-    *) dir="$PWD/$dir" ;;
-  esac
-  [[ -d "$dir" ]] || return 1
-  printf '%s' "$dir"
-}
-
+# An edit, or a shell command, is approved when the checkout it lands in is on
+# a branch an approved case lists. A shell command is judged by the working
+# directory: run from a folder that is no checkout — the folder that holds the
+# repositories — it is not approved. Enter the checkout first, in a command of
+# its own; the working directory then stays there.
 approved() {
-  local key dir
-  if key="$(current_branch_key)"; then
-    key_approved "$key"
-    return
-  fi
-  # A shell command run from a folder that is no checkout — the folder that
-  # holds the repositories — is approved only when it first enters an approved
-  # checkout: "cd repo && …" or "git -C repo …".
-  [[ -z "$FILE_PATH" ]] || return 1
-  dir="$(command_dir "$COMMAND")" || return 1
-  key="$(branch_key "$dir")" || return 1
+  local key
+  key="$(current_branch_key)" || return 1
   key_approved "$key"
 }
 
@@ -255,12 +242,15 @@ is_allowed_planning_path() {
   # Empty path means this tool call is not file-specific.
   [[ -z "$path" ]] && return 1
 
+  # The registry of knowledge bases, which the skills write on the user's yes.
+  [[ "$TARGET" == "$(physical "$REGISTRY")" ]] && return 0
+
   # Anything inside the knowledge base, but not ../ out of it.
   case "/$TARGET/" in
     */../*) ;;
     *)
       case "$TARGET" in
-        "$DOCS"/*) return 0 ;;
+        "$DOCS"/*) [[ "$DOCS_OPEN" == 1 ]] && return 0 ;;
       esac
       ;;
   esac
@@ -351,8 +341,8 @@ case "$TOOL_NAME" in
     if looks_like_writing_bash "$COMMAND"; then
       echo "Phase gate blocked a shell command that may modify files before implementation approval." >&2
       echo "Before coding or file-changing shell commands are allowed, complete investigate + plan, and the user runs:" >&2
-      echo "  (from a folder that is not a checkout, start the command with: cd <approved checkout> && …)" >&2
       echo "  echo <case slug> >> $DOCS/.approved" >&2
+      echo "A shell command is judged by the working directory's branch: once approved, cd into the approved checkout in a command of its own (it must be one of the session's working directories), then run the write; or use the edit tools." >&2
       echo "Blocked command: $COMMAND" >&2
       exit 2
     fi

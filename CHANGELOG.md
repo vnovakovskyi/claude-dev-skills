@@ -69,8 +69,8 @@ To see which version you have installed, run `claude plugin list`.
   `research*.md` rounds is moved by `migrate-knowledge-base`.
 - `research-codebase` reads the latest code instead of the local checkout: it
   fetches, and reads `origin/<default>` (or the task's branch, pull request, or
-  stash) in a temporary worktree with hooks and filters off, which it removes
-  afterwards, so a checkout on an old branch, or one
+  stash) straight from git's objects (`git show`, `git grep`), with no
+  checkout, so a checkout on an old branch, or one
   another session is working in, is never switched or read by mistake. Looking
   for work already started, it also checks the remote's branches, other
   worktrees, and stashes, and searches for the ticket's full key.
@@ -86,35 +86,32 @@ To see which version you have installed, run `claude plugin list`.
   every skill names the one it uses.
 - **Breaking:** there is no shared `docs/.active` any more, so parallel
   sessions no longer overwrite each other's case. A skill takes the case you
-  name, else the one whose card lists the current branch in the new
-  `branches` field (`<repo>:<branch>`, added by `implement` and `pr`), else the
-  one the conversation is about.
+  name, else the one the conversation is working on now, else the one whose
+  card lists the current branch in the new `branches` field
+  (`<repo>:<branch>`, added by `implement` and `pr`), and asks when the last
+  two differ.
 - **Breaking:** phase-gate approves branches, not a single active case.
   `.approved` lists one case per line (`echo <slug> >> <docs root>/.approved`),
   and an edit passes when the card of an approved case lists the branch it
   lands on. The gate finds the knowledge base the way the skills do (the
-  registry, then an upward search for a `docs/` that is a knowledge base and
-  not a repository's own, with symlinks resolved), turns on with a
-  `.claude-phase-gate` next to the knowledge base as well as in the folder
-  Claude was started in, and allows a shell write from the folder that holds
-  the repositories when the command first enters an approved checkout
-  (`cd repo && …`, `git -C repo …`). A file named `.approved` is never written
-  by Claude, and a repository's own `docs/` is no longer open before approval.
+  registry, then an upward search for a `docs/` that has `cases/` or an
+  `INDEX.md` — a site's `index.md` does not count — with symlinks resolved),
+  and turns on with a `.claude-phase-gate` next to the knowledge base as well
+  as in the folder Claude was started in. A shell command is judged by the
+  working directory's branch: from the folder that holds the repositories,
+  file-writing commands are blocked; `cd` into the approved checkout first. A
+  file named `.approved` is never written by Claude, and only the knowledge
+  base is open before approval, not a repository's `docs/`.
   `tests/gate-test.sh` runs the gate through all of this.
-- `implement` gives every task one worktree, next to the clone, and starts
-  each phase on a new branch in it from the latest `origin/<base>` (a phase
-  running at the same time as another gets a worktree of its own). It never
-  switches the branch of a checkout another session may be using, so parallel
-  sessions do not collide, and offers to remove the worktree once the task's
-  last pull request is merged.
-- `implement` and `pr` keep the branch up to date: at the start of every run
-  on an existing branch and before every push, they take in the branch's own
-  remote commits, then the base — a rebase while the branch was never pushed,
-  a merge once it was, on whichever remote it lives, a fork included — so no
-  force-push is needed. Stacked branches follow the branch below them.
-  Uncommitted changes that are not the change's own, and a conflict they
-  cannot resolve cleanly, stop the run.
-  The rules live in `plugins/dev-skills/references/git-worktrees.md`.
+- `implement` works in a git worktree of its own for each task, next to the
+  clone, with a new branch from the latest `origin/<base>`, and never
+  switches the branch of a checkout another session may be using. It offers
+  to remove the task's worktrees once its last pull request is merged.
+- `implement` and `pr` keep the branch up to date with its base: a rebase
+  while it was never pushed, a merge once it was, so no force-push is needed.
+  When it is unclear where the branch is pushed, or a conflict cannot be
+  resolved cleanly, they ask. The rules live in
+  `plugins/dev-skills/references/git-worktrees.md`.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
 
