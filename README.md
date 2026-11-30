@@ -22,9 +22,8 @@ so you can read it, correct it, and decide when to move on. `implement` then bui
   `curl -fsSL https://claude.ai/install.sh | bash`.
 - **The GitHub CLI.** `pr` and `review-pr` open, update, and read pull
   requests with [`gh`](https://cli.github.com), so they work with GitHub only.
-  `research-codebase`, `plan`, `implement`, and `migrate-knowledge-base` use it
-  too, to look up pull requests. Install `gh` and sign in with
-  `gh auth login`.
+  Other skills use it too, to look up pull requests or check push access.
+  Install `gh` and sign in with `gh auth login`.
 - **`jq`, for the optional gate.** Only `phase-gate` uses it; see
   [Optional: a hard gate](#optional-a-hard-gate).
 

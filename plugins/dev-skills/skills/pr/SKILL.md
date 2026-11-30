@@ -2,7 +2,7 @@
 name: pr
 description: Finish a piece of work as a pull request. Commits what belongs to the change, pushes the branch, and opens the pull request — or updates the one that already exists — with a description in three parts (motivation, what was done, how to verify). It never merges: merging is left to the user. Commit messages and the pull request describe the work only and never credit an AI tool or agent. Use when the user asks to create, open, raise, or update a pull request.
 argument-hint: '<optional: base branch, then "draft", an issue to link, or what to emphasize>'
-allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git ls-remote:*), Bash(gh pr view:*), Bash(gh pr list:*), Bash(git -C * status:*), Bash(git -C * diff:*), Bash(git -C * log:*), Bash(git -C * show:*), Bash(git -C * ls-remote:*)
+allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git ls-remote:*), Bash(gh pr view:*), Bash(gh pr list:*), Bash(git -C * status*), Bash(git -C * diff *), Bash(git -C * log *), Bash(git -C * show *), Bash(git -C * ls-remote *)
 ---
 
 # Pull request
