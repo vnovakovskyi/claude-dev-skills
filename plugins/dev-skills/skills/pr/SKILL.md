@@ -66,7 +66,9 @@ was made with.
 
 ## Step 1 — Read the state
 
-Before changing anything, find out:
+Before changing anything, find out — in the checkout that holds the work, a
+task's worktree included, as `../../references/git-worktrees.md` (from this
+skill's base directory) describes:
 
 - the current branch, the default branch, and the **base**. When the arguments
   start with a branch name, as in `/dev-skills:pr dev`, that branch is the base.
@@ -75,8 +77,8 @@ Before changing anything, find out:
   A base the user named that is not there yet is created in Step 4;
 - what the pull request will contain: every commit and the whole diff against
   the base as it is on the remote (`git fetch origin <base>`, then
-  `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only the last
-  commit. For a base that does not exist yet, compare against the default
+  `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only
+  the last commit. For a base that does not exist yet, compare against the default
   branch, which it will be created from;
 - what is uncommitted, and which of it belongs to this change;
 - whether the branch already has an open pull request (`gh pr view`). If it does,
@@ -182,7 +184,8 @@ Already run: <check → result>. Not run: <check, and why>.
 7. Without write access to the repository: GitHub opens a pull request only
    from a branch that is already on GitHub, so the branch needs a repository
    the user can push to. Ask the user to choose: a fork under their account
-   (`gh repo fork --remote --remote-name fork`, push to it with `git push -u fork <branch>`, then
+   (`gh repo fork --remote --remote-name fork`, push to it with
+   `git push -u fork <branch>`, then
    `gh pr create --repo <owner>/<repo> --head <user>:<branch>`), or asking the
    owners for access. A fork is a new repository: create it only on the user's
    yes.

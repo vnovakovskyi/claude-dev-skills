@@ -24,8 +24,9 @@ When you are not sure, it is not yours: ask.
 
 1. **The session already runs in a worktree** (`git rev-parse --git-dir`
    differs from `git rev-parse --git-common-dir`, both with
-   `--path-format=absolute`). When its branch is the task's, work there. When
-   the environment made it under a generated name: if its tree is clean and
+   `--path-format=absolute`). When its branch is the task's, work there.
+   When the environment made it under a generated name, run
+   `git fetch origin <base>`; if its tree is clean and
    `git log origin/<base>..HEAD` is empty, create the task's branch there
    (`git switch -c <branch> --no-track origin/<base>`); otherwise show the
    user its commits or changes and ask. A worktree of another task: go on to
@@ -34,18 +35,21 @@ When you are not sure, it is not yours: ask.
 
    ```bash
    git -C <clone> fetch origin <base>
-   git -C <clone> worktree add --no-track -b <branch> <clone>-<short name> origin/<base>
+   git -C <clone> worktree add --no-track -b <branch> \
+     <clone>-<short name> origin/<base>
    ```
 
    `<clone>` is the clone's absolute path, so the worktree lands next to it,
    not inside it. The short name comes from the ticket key or the subject
-   (`mono-fs-2136`), and the folder must not exist yet. Work there with absolute paths, or move
-   the session into it when the environment can. `--no-track` keeps
-   `origin/<base>` from becoming the branch's upstream; the first
-   `git push -u` sets the right one.
+   (`mono-fs-2136`), and the folder must not exist yet. Run every git and
+   `gh` command of the task there — `git -C <worktree>`,
+   `gh pr view <branch>` — `pr` included: the session's own folder may be
+   the shared clone. Or move the session into the worktree when the
+   environment can. `--no-track` keeps `origin/<base>` from becoming the
+   branch's upstream; the first `git push -u` sets the right one.
 3. **The next phase** gets a new branch the same way: in the task's worktree
-   when no other session may be working there, otherwise in a worktree of its
-   own, `<clone>-<short name>-p<N>`.
+   when its tree is clean and no other session may be working there,
+   otherwise in a worktree of its own, `<clone>-<short name>-p<N>`.
 4. **An existing branch.** Fetch it, then work in its worktree
    (`git worktree list`), or add one for it (`git worktree add <path>
    <branch>`). When it is checked out in a checkout that is not yours, ask.
@@ -74,9 +78,9 @@ in what the base gained:
    far behind the branch is and leaves the update to `pr`, which commits
    first. Changes that do not belong to the change: ask. Never stash on your
    own.
-3. **Take in the branch's own remote** when it is pushed and has commits you
-   lack (a suggestion applied on GitHub): `git merge --no-edit
-   <remote>/<branch>`.
+3. **Take in the branch's own remote** when it is pushed: `git fetch <remote>
+   <branch>`, and when it has commits you lack (a suggestion applied on
+   GitHub), `git merge --no-edit <remote>/<branch>`.
 4. **Take in the base**, after `git fetch origin <base>`. For a branch
    stacked on another one whose pull request is still open, the base is that
    branch.

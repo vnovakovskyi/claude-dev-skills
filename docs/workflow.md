@@ -17,10 +17,10 @@ the normal flow. The discipline lives in the skills themselves:
   code — it ends by asking you to review and then run `/dev-skills:implement`.
 - `implement` does **one phase at a time**, each on its own new branch from an
   up-to-date base, in a worktree of its own. It implements the phase, runs the
-  automated checks that need no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
-  off to `pr`, runs the checks that need the open pull request, and then
-  **pauses and waits for you** to confirm manual verification before the next
-  phase. It reads plans in any language: it recognizes a phase's parts by what
+  automated checks that need no pull request, ticks the `- [x]` boxes in the
+  plan, asks you before handing off to `pr`, runs the checks that need the
+  open pull request, and then **pauses and waits for you** to confirm manual
+  verification before the next phase. It reads plans in any language: it recognizes a phase's parts by what
   they say, not by their labels.
 
 So approval is a normal conversational act (you choose to run
