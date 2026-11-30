@@ -77,10 +77,11 @@ Text after the mode narrows it: a subject ("the ABC-123 pull request"), a store
 
 Find out which of these this session has, and read their entry points:
 
-1. **The knowledge base**: the `docs/` folder of the folder Claude was started
-   in, as `../../references/knowledge-base.md` describes. Read `docs/INDEX.md`
-   and `docs/.active`, and any `handoff-*-update-memory.md` in the active
-   case: items an earlier run could not save. Write those that are now
+1. **The knowledge bases**: the ones the session's tasks belong to, as
+   "Where it lives" in `../../references/knowledge-base.md` describes — a
+   session that moved between tasks may have touched more than one. Read each
+   one's `docs/INDEX.md`, find the cases this session worked on ("Which case"),
+   and read any `handoff-*-update-memory.md` in them: items an earlier run could not save. Write those that are now
    allowed, and remove them from the file; delete the file once it is empty.
 2. **Claude's memory**: the persistent memory directory that your instructions
    name (Claude Code's auto memory, with `MEMORY.md` as its index), in the
@@ -225,7 +226,7 @@ The skill is complete only when:
 
 - Every item worth keeping is in exactly one store, with links from the others
   where they need them — or, when its write was refused, listed under **Not
-  saved** and kept in the active case's handoff file.
+  saved** and kept in the handoff file of the case the item belongs to.
 - Every edited file has its date updated, and every touched index is rebuilt.
 - Nothing was committed, pushed, or posted, and nothing in the project's notes
   or the instruction files was merged, condensed, or deleted without the

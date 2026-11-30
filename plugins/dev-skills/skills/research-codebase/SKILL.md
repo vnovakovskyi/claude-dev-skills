@@ -1,7 +1,7 @@
 ---
 name: research-codebase
-description: Main workflow phase 2, and a question tool at any time. After investigate, it finds what the code already has for the case's task — an implementation, work already started on branches or in pull requests, how the affected flow works, the places the change will touch — and writes it into the case. On its own, it answers a question about the code — where something lives, how a flow works, why the code behaves the way it does, and, when asked, how big a change would be — in the chat, saving it to docs/codebase/<topic>.md when asked. Every claim has file:line evidence. Never writes inside a repository's tracked files. Read-only, no implementation.
-argument-hint: '<nothing, to research the code for the active case; or a question about the code, adding "save" to keep the answer in docs/codebase/ of the folder you started Claude in>'
+description: Main workflow phase 2, and a question tool at any time. After investigate, it finds what the code already has for the case's task — an implementation, work already started on branches or in pull requests, how the affected flow works, the places the change will touch — and writes it into the case. On its own, it answers a question about the code — where something lives, how a flow works, why the code behaves the way it does, and, when asked, how big a change would be — in the chat, saving it to docs/codebase/<topic>.md of the knowledge base when asked. Every claim has file:line evidence. Never writes inside a repository's tracked files. Read-only, no implementation.
+argument-hint: '<nothing, to research the code for the case of this conversation or branch; a case or ticket; or a question about the code, adding "save" to keep the answer in the knowledge base>'
 disable-model-invocation: true
 ---
 
@@ -30,12 +30,15 @@ in one of two modes.
 
 **Pick the mode.**
 
-- Task mode when `$ARGUMENTS` is empty and `docs/.active` names a case with an
-  `investigation*.md`, a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a case, a ticket, or a task
+- Task mode when `$ARGUMENTS` is empty and the case "Which case" in the
+  reference finds (this conversation's, or the current branch's) has an `investigation*.md`,
+  a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a
+  case, a ticket, or a task
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
-- Empty `$ARGUMENTS` and no active case: ask what to research.
+- Empty `$ARGUMENTS` and no case for this conversation or branch: ask what to
+  research.
 
 Say in one line which mode you took and, in task mode, which case.
 
@@ -333,7 +336,7 @@ pull requests, which `implement` and the solved check read. Set `updated` and re
 `bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>`.
 
 **No case yet.** When `$ARGUMENTS` names a task that no case covers, open one
-as the reference describes, write `docs/.active`, and research the code for it.
+as the reference describes, and research the code for it.
 `/dev-skills:plan` can start from `codebase.md` alone; recommend
 `/dev-skills:investigate` first when the task itself is unclear.
 
@@ -347,10 +350,11 @@ Saved answers are personal notes. They live outside every repository's tracked
 files, so they never show up in a diff, and nobody has to add them to a shared
 `.gitignore`.
 
-**Where.** Write `docs/codebase/<topic>.md` in the knowledge base: the `docs/`
-folder of the folder Claude was started in, not the repository you researched.
-`../../references/knowledge-base.md` says how to keep it out of a repository's
-changes when that folder is itself a repository. After writing, rebuild the
+**Where.** Write `docs/codebase/<topic>.md` in the knowledge base that covers
+the repository you researched, as "Where it lives" in
+`../../references/knowledge-base.md` describes, never inside the repository
+itself. The reference also says how to keep it out of a repository's changes
+when the docs root is inside one. After writing, rebuild the
 index with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>` as the
 reference describes.
 
@@ -416,15 +420,14 @@ The skill is complete only when:
 - The question is answered, or you said clearly what you could not find.
 - In task mode: every question of the investigation has an answer or a reason
   why not, the search for work already started says where it looked,
-  `codebase.md` and the card are written, `docs/.active` names the case, and
-  the index was rebuilt.
+  `codebase.md` and the card are written, and the index was rebuilt.
 - Every statement about the code points to a file and line, and you reopened
   every line the answer cites, the ones subagents reported included.
 - Every count in the answer was re-run or is labelled as a subagent's count.
 - Judgement, when asked for, sits in "Assessment", apart from the facts.
 - The repositories searched are named when there is more than one, with the
   commit read.
-- Nothing was changed except the case in task mode, `docs/codebase/` on
-  request or for a reusable explanation, `docs/.active`, and `docs/INDEX.md` in
-  the folder Claude was started in and, when that folder is inside a
-  repository, its local exclude file.
+- Nothing was changed except, in the knowledge base, the case in task mode,
+  `docs/codebase/` on request or for a reusable explanation, and `INDEX.md`;
+  the registry on the user's yes; and, when the docs root is inside a
+  repository, that repository's local exclude file.

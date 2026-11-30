@@ -11,8 +11,8 @@ investigate → research-codebase → plan → implement → pr
 ```
 
 Each step is a command. `investigate`, `research-codebase`, and `plan` write a
-document into your project's `docs/` folder, so you can read it, correct it, and decide when to move
-on. `implement` then builds the plan one phase at a time.
+document into the knowledge base, a `docs/` folder next to your repositories,
+so you can read it, correct it, and decide when to move on. `implement` then builds the plan one phase at a time.
 
 ## Requirements
 
@@ -75,7 +75,7 @@ Want a change before it is released? See
 | Command | What it does | Writes |
 |---|---|---|
 | `/dev-skills:investigate` | Works out the task — a ticket, a request in the chat, an idea, a problem — before its code is looked at, starting from what earlier cases already found. | `investigation.md` and `case.md` in a case |
-| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the folder you started Claude in when you ask |
+| `/dev-skills:research-codebase` | Without a question, finds what the code already has for the task: an implementation, work already started on branches or in pull requests, where the change will land. With a question, explains the existing code: where something is, how it works, why it behaves that way. | `codebase.md` in the case; for a question, the chat, and `docs/codebase/<topic>.md` in the knowledge base when you ask |
 | `/dev-skills:plan` | Turns the investigation and the code research into a scoped plan, split into small phases with success criteria. | `plan.md` in the case |
 | `/dev-skills:implement` | Implements one phase of the plan on its own branch, runs its checks, hands off to `pr` when you agree, and pauses for your verification. | code |
 | `/dev-skills:architecture` | Optional. Documents, reviews, or proposes an architecture. | `architecture.md` in a case |
@@ -115,11 +115,16 @@ To understand the existing code, ask `research-codebase` about it at any point:
 
 It answers in the chat with the files and lines to look at. It changes nothing
 in your checkout: it fetches, and reads the latest code straight from git, or
-your checkout in place when you ask about your own uncommitted work.
-Add `save` to keep the answer in `docs/codebase/` of the folder you started
-Claude in, where `investigate` and `plan` read it later. It never lands in the repository's
-changes: when that folder is a repository, the skill lists `docs/` in its
-personal `.git/info/exclude`.
+your checkout in place when you ask about your own uncommitted work. Add `save`
+to keep the answer in `docs/codebase/` of the knowledge base, where
+`investigate` and `plan` read it later. It never lands in the repository's
+changes.
+
+The knowledge base is a `docs/` folder next to your repositories. When you
+have more than one — say, work and private — list them in
+`~/.claude/dev-skills.json`, and each task uses the one that covers its
+repository, wherever you started Claude. See
+[docs/workflow.md](docs/workflow.md#the-knowledge-base).
 
 `pr` describes the work in three parts — motivation, what was done, how to
 verify — and never credits an AI tool in the commits or in the pull request. It

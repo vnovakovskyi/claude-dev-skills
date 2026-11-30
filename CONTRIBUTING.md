@@ -74,28 +74,18 @@ submitting:
   claude --plugin-dir /path/to/claude-dev-skills/plugins/dev-skills
   ```
 
-- **Phase gate (`plugins/phase-gate/scripts/gate.sh`):** syntax-check it, and if
-  you change its logic, exercise both the "should allow" and "should block"
-  cases. Feed it sample JSON payloads whose `cwd` is a directory that contains a
-  `.claude-phase-gate` file (without the marker the gate allows everything). Give
-  file paths as absolute paths, the way Claude Code sends them:
+- **Phase gate (`plugins/phase-gate/scripts/gate.sh`):** run its tests. They
+  exercise every case the gate must allow or block — approval by branch, the
+  registry, symlinked paths, shell commands from the folder that holds the
+  repositories, a repository's own `docs/`, the working directory `/` — in a
+  temporary folder, and fail on any mismatch or hang. Add a case for every
+  change of the gate's logic. They need `bash`, `jq`, `perl`, and git 2.28 or
+  newer.
 
   ```bash
   bash -n plugins/phase-gate/scripts/gate.sh
-  G="$(mktemp -d)" && touch "$G/.claude-phase-gate"
-  echo "{\"cwd\":\"$G\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"npm test 2>&1\"}}" | bash plugins/phase-gate/scripts/gate.sh; echo "exit=$?"
-  echo "{\"cwd\":\"$G\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$G/docs/cases/c1/plan.md\"}}" | bash plugins/phase-gate/scripts/gate.sh; echo "exit=$?"
-  echo "{\"cwd\":\"$G\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$G/src/App.java\"}}" | bash plugins/phase-gate/scripts/gate.sh; echo "exit=$?"
-  echo "{\"cwd\":\"$G\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$G/docs/.approved\"}}" | bash plugins/phase-gate/scripts/gate.sh; echo "exit=$?"
+  bash tests/gate-test.sh
   ```
-
-  The first two print `exit=0` and the last two `exit=2`: read-only commands
-  (`2>&1`, `/dev/null`, interpreters) and edits under `docs/` pass, while
-  file-writing commands and source edits are blocked until approval, and
-  `docs/.approved` is blocked always. To check the approved path, create
-  `docs/.active` and `docs/.approved` holding `c1`, plus
-  `docs/cases/c1/investigation.md` and `docs/cases/c1/plan.md`, and the source edit
-  passes.
 
 - **Knowledge-base index (`plugins/dev-skills/scripts/reindex.sh`):** run it on
   a scratch `docs/` with a few `cases/*/case.md` cards, including one without
@@ -175,6 +165,7 @@ plugins/phase-gate/                 the plugin with the optional hard gate
   hooks/hooks.json
   scripts/gate.sh
 docs/                               user documentation beyond the README
+tests/gate-test.sh                  the phase gate's tests
 CHANGELOG.md                        what changed in each version
 ```
 

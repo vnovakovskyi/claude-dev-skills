@@ -87,10 +87,10 @@ Before changing anything, find out:
   (`.github/PULL_REQUEST_TEMPLATE.md` and its usual variants), and what
   `CONTRIBUTING.md` asks of a pull request;
 - the reason for the work: the conversation, the issue being closed, and the
-  knowledge-base case if there is one — the one in `docs/.active` of the folder
-  Claude was started in, or one whose card names this branch's repository and
-  work (see `../../references/knowledge-base.md` from this skill's base
-  directory). Read its `case.md`, `investigation*.md`, `codebase*.md`, and
+  knowledge-base case if there is one — the one "Which case" in
+  `../../references/knowledge-base.md` (from this skill's base directory)
+  finds: this conversation's, else the one whose card lists this branch in
+  `branches`. Read its `case.md`, `investigation*.md`, `codebase*.md`, and
   `plan*.md` (an older case: `research*.md`).
 
 If there is nothing to commit and no commit ahead of the base, say so and stop.
@@ -99,15 +99,19 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 
 1. On the default branch, or on the base itself, create a branch first: a short,
    descriptive name in the style the repository already uses.
-2. Commit the uncommitted work that belongs to the change. One commit is fine;
+2. When the work belongs to a case whose card does not list the working branch
+   yet — the one you just created, or the one the user was already on — add it
+   to `branches` as `<repo>:<branch>`. Never add the default branch or the
+   base: every session on it would then find this case.
+3. Commit the uncommitted work that belongs to the change. One commit is fine;
    split only where the parts are clearly separate. Code you wrote for the
    change, such as a fix from a review, keeps its comments minimal, as
    `../../references/code-comments.md` describes; comments the user wrote stay
    as they are.
-3. Write the message in the repository's style: a short subject that says what
+4. Write the message in the repository's style: a short subject that says what
    the commit does, and a body that says why when the subject does not. No
    attribution lines (see Hard rules).
-4. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
+5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 
 ## Step 3 — Write the description

@@ -9,7 +9,7 @@ investigate → research-codebase → plan → implement → pr
 The workflow uses a **soft, conversational gate** — no hook, no marker files in
 the normal flow. The discipline lives in the skills themselves:
 
-- `plan` produces a **phased plan** in the active case's `plan.md`. Each phase has its own
+- `plan` produces a **phased plan** in the case's `plan.md`. Each phase has its own
   **Automated** and **Manual** success-criteria checkboxes (manual ones split
   into "before merge", "after merge" — in the environment the merge deploys
   to — and "after rollout"), its dependencies, its outward
@@ -99,11 +99,9 @@ checks every line they report before it answers.
 
 Add `save` to the question, or ask after the answer, and it writes
 `docs/codebase/<topic>.md` with the commits it looked at, so a later reader can
-tell how old the description is. The file goes into the folder you started
-Claude in, not into the repository you asked about, so it never shows up in a
-diff. When that folder is itself a repository, the skill adds `docs/`
-to the repository's local `.git/info/exclude`, which is personal and never
-committed. `investigate` and `plan` read that folder as context for a task.
+tell how old the description is. The file goes into the knowledge base that
+covers the repository, not into the repository itself, so it never shows up in
+a diff. `investigate` and `plan` read that folder as context for a task.
 
 ## The optional skills
 
@@ -121,15 +119,35 @@ Use them whenever they help:
 
 ## The knowledge base
 
-All skills share one knowledge base: the `docs/` folder of the folder you start
-Claude in, never a folder inside your repositories. Start Claude in the folder
-that holds your repositories, and the knowledge base covers all of them, so
-what was learned in one service is found when you work on another.
+A knowledge base is a `docs/` folder next to the repositories it is about,
+never a folder inside one of them. Keep one in the folder that holds your
+repositories, and it covers all of them, so what was learned in one service is
+found when you work on another. You may have several — one for work, one for
+private projects.
+
+Which one a task uses does not depend on the folder you started Claude in. The
+registry `~/.claude/dev-skills.json` lists your knowledge bases and the folders
+each one covers:
+
+```json
+{
+  "knowledgeBases": [
+    { "path": "~/work/docs", "covers": ["~/work"] },
+    { "path": "~/projects/docs", "covers": ["~/projects"] }
+  ]
+}
+```
+
+For each task the skills take the knowledge base that covers the repository
+the task is about, decide again when the conversation moves on to another task,
+and name the one they use in every answer. Without a registry entry they look
+upward from the repository for a `docs/INDEX.md` and offer to add it; when they
+find nothing, they ask. They search the other registered knowledge bases for
+prior work too, but write only into the task's own.
 
 ```text
 docs/
   INDEX.md                         one line per case and note, generated
-  .active                          the case in progress
   codebase/<topic>.md              how existing code works (research-codebase)
   cases/<YYYY-MM-DD>-<slug>/
     case.md                        the card: problem, findings, decision, outcome, lessons
@@ -152,9 +170,14 @@ service, the work continues in the same case.
   greps the cards for the request's error texts, services, and tickets, and
   reports what it found as "Prior work".
 - `investigate` picks the case, continuing a matching one or creating a new
-  one, and writes `docs/.active`.
+  one. There is no shared "case in progress", because several sessions may
+  work at once: a skill takes the case you name, else the one the
+  conversation is working on now (after you move to another task in the same
+  conversation, that task's), else the one whose card lists the current branch
+  (`branches`, filled in by `implement` and `pr`) — how a new session picks up
+  work in progress — and says which it took, asking when they differ.
 - `research-codebase` (without a question), `plan`, `architecture`, and
-  `data-model` write into the active case;
+  `data-model` write into that case;
   `implement` marks it `in-progress`; `pr` records the pull request, the
   outcome, and the lessons, and marks it `in-review`. A later skill that finds
   the pull request merged marks it `solved`. A case whose plan has several
@@ -166,8 +189,8 @@ service, the work continues in the same case.
 - `INDEX.md` is rebuilt from the cards by `plugins/dev-skills/scripts/reindex.sh`
   after every change, so it never drifts from them.
 
-When the folder you start Claude in is itself a repository, the skills list
-`docs/` in that repository's personal `.git/info/exclude`, so the knowledge base
+When a knowledge base sits inside a repository, the skills list `docs/` in
+that repository's personal `.git/info/exclude`, so the knowledge base
 never shows up in its changes. They never edit a `.gitignore`.
 
 The full format — the card's fields, statuses, and the search steps — is in
