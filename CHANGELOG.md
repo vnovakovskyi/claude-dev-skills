@@ -86,6 +86,15 @@ To see which version you have installed, run `claude plugin list`.
   file named `.approved` is never written by Claude, and only the knowledge
   base is open before approval, not a repository's `docs/`.
   `tests/gate-test.sh` runs the gate through all of this.
+- `implement` works in a git worktree of its own for each task, next to the
+  clone, with a new branch from the latest `origin/<base>`, and never
+  switches the branch of a checkout another session may be using. It offers
+  to remove the task's worktrees once its last pull request is merged.
+- `implement` and `pr` keep the branch up to date with its base: a rebase
+  while it was never pushed, a merge once it was, so no force-push is needed.
+  When it is unclear where the branch is pushed, or a conflict cannot be
+  resolved cleanly, they ask. The rules live in
+  `plugins/dev-skills/references/git-worktrees.md`.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
 

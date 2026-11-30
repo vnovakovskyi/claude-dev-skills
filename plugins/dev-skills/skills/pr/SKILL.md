@@ -53,7 +53,8 @@ was made with.
 - **Claim only what is true.** "How to verify" lists steps a reviewer can run. A
   check you did not run is reported as not run.
 - **What this skill may do, and nothing more:** create a working branch,
-  commit to it, push it, and open or update its pull request — and, on the
+  commit to it, bring it up to date with its base, push it, and open or update
+  its pull request — and, on the
   user's yes, fork the repository when they cannot push to it (Step 4).
 - **Never merge. Only the user merges.** Don't merge the pull request, don't
   enable auto-merge, don't add it to a merge queue, and don't merge or push the
@@ -65,7 +66,9 @@ was made with.
 
 ## Step 1 — Read the state
 
-Before changing anything, find out:
+Before changing anything, find out — in the checkout that holds the work, a
+task's worktree included, as `../../references/git-worktrees.md` (from this
+skill's base directory) describes:
 
 - the current branch, the default branch, and the **base**. When the arguments
   start with a branch name, as in `/dev-skills:pr dev`, that branch is the base.
@@ -73,9 +76,10 @@ Before changing anything, find out:
 - whether the base exists on the remote (`git ls-remote --heads origin <base>`).
   A base the user named that is not there yet is created in Step 4;
 - what the pull request will contain: every commit and the whole diff against
-  the base (`git log <base>..HEAD`, `git diff <base>...HEAD`), not only the last
-  commit. For a base that does not exist yet, compare against the default
-  branch, which it will be created from;
+  the base as it is on the remote (`git fetch origin <base>`, then
+  `git log origin/<base>..HEAD`, `git diff origin/<base>...HEAD`), not only
+  the last commit. For a base that does not exist yet, compare against the
+  default branch, which it will be created from;
 - what is uncommitted, and which of it belongs to this change;
 - whether the branch already has an open pull request (`gh pr view`). If it does,
   this run **updates** it;
@@ -111,7 +115,12 @@ If there is nothing to commit and no commit ahead of the base, say so and stop.
 4. Write the message in the repository's style: a short subject that says what
    the commit does, and a body that says why when the subject does not. No
    attribution lines (see Hard rules).
-5. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
+5. **Bring the branch up to date with the base** before it is pushed, an
+   existing pull request's branch too, as "Keep the branch up to date" in
+   `../../references/git-worktrees.md` (from this skill's base directory)
+   describes. Skip it when the base does not exist on the remote yet: Step 4
+   creates it.
+6. Run the checks the project names (in the plan, in `CONTRIBUTING.md`, in its
    build files) that you can run here, and keep the results for the description.
 
 ## Step 3 — Write the description
@@ -164,7 +173,8 @@ Already run: <check → result>. Not run: <check, and why>.
 3. Put the body in a temporary file outside the repository, so the formatting
    survives the shell.
 4. New pull request:
-   `gh pr create --base <base> --title <title> --body-file <file>`. Add `--draft`
+   `gh pr create --base <base> --head <branch> --title <title> --body-file <file>`
+   (`--head` keeps it independent of the folder `gh` runs in). Add `--draft`
    when the user asks for a draft or the work is not finished.
 5. Existing pull request:
    `gh pr edit <number> --title <title> --body-file <file>`. Rewrite the
@@ -175,7 +185,8 @@ Already run: <check → result>. Not run: <check, and why>.
 7. Without write access to the repository: GitHub opens a pull request only
    from a branch that is already on GitHub, so the branch needs a repository
    the user can push to. Ask the user to choose: a fork under their account
-   (`gh repo fork --remote --remote-name fork`, push to `fork`, then
+   (`gh repo fork --remote --remote-name fork`, push to it with
+   `git push -u fork <branch>`, then
    `gh pr create --repo <owner>/<repo> --head <user>:<branch>`), or asking the
    owners for access. A fork is a new repository: create it only on the user's
    yes.
@@ -204,12 +215,13 @@ to `solved` — for a plan with phases, only once every phase is merged.
 
 ## Before you send — self-check
 
-- [ ] The commit messages (`git log <base>..HEAD --format=%B`), the title, and the body credit no AI tool, agent, or assistant: no `Co-Authored-By` for one, no "Generated with", no robot emoji.
+- [ ] The commit messages (`git log origin/<base>..HEAD --format=%B`), the title, and the body credit no AI tool, agent, or assistant: no `Co-Authored-By` for one, no "Generated with", no robot emoji.
 - [ ] The body has the three sections, in order — or the repository's template, with the three questions answered.
 - [ ] Someone who was not here can follow "How to verify".
 - [ ] Every check reported as run was run.
 - [ ] Nothing unrelated and nothing secret is in the commits.
 - [ ] Code you wrote has no comment that restates the code or tells the story of the change.
+- [ ] The branch holds the latest base, or the user knows why not.
 - [ ] No work was pushed to the default branch or to the base, nothing was force-pushed, and nothing was merged or set to auto-merge: the merge is left to the user.
 - [ ] When there is a case, its card has the pull request, `Outcome`, `Lessons`, and the status from Step 5 (`in-progress` while other phases of its plan are not merged, else `in-review`), and the index is rebuilt.
 

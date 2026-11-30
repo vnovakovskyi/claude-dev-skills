@@ -16,12 +16,12 @@ the normal flow. The discipline lives in the skills themselves:
   actions, and a rollback, plus an explicit "Out of Scope". `plan` never writes
   code — it ends by asking you to review and then run `/dev-skills:implement`.
 - `implement` does **one phase at a time**, each on its own new branch from an
-  up-to-date base. It implements the phase, runs the automated checks that need
-  no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
-  off to `pr`, runs the checks that need the open pull request, and then
-  **pauses and waits for you** to confirm manual verification before the next
-  phase. It reads plans in any language: it recognizes a phase's parts by what
-  they say, not by their labels.
+  up-to-date base, in a worktree of its own. It implements the phase, runs the
+  automated checks that need no pull request, ticks the `- [x]` boxes in the
+  plan, asks you before handing off to `pr`, runs the checks that need the
+  open pull request, and then **pauses and waits for you** to confirm manual
+  verification before the next phase. It reads plans in any language: it
+  recognizes a phase's parts by what they say, not by their labels.
 
 So approval is a normal conversational act (you choose to run
 `/dev-skills:implement`, and you confirm between phases) — there is no approval
@@ -72,6 +72,28 @@ Review the plan in the case folder, then implement it phase by phase:
 boxes, opens the pull request through `pr` when you say yes, and pauses for
 your manual verification. Merge the pull request, then tell it to continue when
 you are ready for the next phase.
+
+## Parallel sessions
+
+You can run several sessions at once, each on its own task:
+
+- **Code.** `implement` never switches the branch of a checkout another
+  session may be using. A task gets its own git worktree — one more working
+  folder of the same clone — next to the clone (`mono-fs-2136` next to
+  `mono`), with a new branch from the latest `origin/<base>`. A phase that
+  runs while another session works in that worktree gets one of its own
+  (`mono-fs-2136-p3`). When the task's last pull request is merged,
+  `implement` offers to remove them.
+- **A fresh base.** Before every push, and when `implement` continues a
+  branch, the branch takes in what the base gained: a rebase while it was
+  never pushed, a merge once it was, so nothing needs a force-push. When it
+  is unclear where the branch is pushed, or a conflict cannot be resolved
+  cleanly, the skill asks you.
+- **The case.** Each session finds its case by its branch, not by a shared
+  pointer (see "The knowledge base" below).
+
+The rules live in
+[plugins/dev-skills/references/git-worktrees.md](../plugins/dev-skills/references/git-worktrees.md).
 
 ## Questions about the code
 

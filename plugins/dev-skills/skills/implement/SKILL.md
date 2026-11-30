@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Main workflow phase 4. Implement one phase at a time from the plan of the case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
+description: Main workflow phase 4. Implement one phase at a time from the plan of the case. Works out which phases are already done from the plan, the card, and the pull requests; starts the phase on a fresh branch from the latest base, in the task's own worktree so that parallel sessions never switch each other's checkout, and keeps the branch up to date with the base; runs its automated checks; hands off to the pr skill when the user agrees; then pauses for human verification before the next phase. Reads plans written in any language.
 argument-hint: "<optional: a specific phase from the plan>"
 disable-model-invocation: true
 ---
@@ -36,8 +36,11 @@ Below, "the plan" means that file, and "the card" means the case's `case.md`.
 - **Never redo a phase that may already be done.** Work out the state of every
   phase first (see "Reconcile the progress"), and ask when the sources disagree.
 - **Every phase that changes code starts on its own new branch** from an
-  up-to-date base. Never commit a phase onto the base, onto another phase's
-  branch, or onto a branch whose pull request is merged or closed.
+  up-to-date base, in a worktree of yours, as
+  `../../references/git-worktrees.md` describes. Never switch the branch of a
+  checkout that is not yours: another session may be working in it. Never
+  commit a phase onto the base, onto another phase's branch, or onto a branch
+  whose pull request is merged or closed.
 - **Never discard work.** No `git stash`, `git reset --hard`, `git checkout --
   <file>`, `git clean`, or force-push unless the user asks for that command.
 - Do not silently redesign the architecture.
@@ -163,27 +166,24 @@ A phase that changes code gets its own branch in each repository it touches.
 A phase without code changes (closing pull requests, a release, a setting)
 needs no branch: do its outward actions, asking before each one.
 
-1. **Find the checkout.** The plan's header names the repositories and the
-   branch each one was planned against. Find each one's local checkout: the
+1. **Find the clone.** The plan's header names the repositories and the
+   branch each one was planned against. Find each one's local clone: the
    current working directory, or a folder of that name next to the knowledge
-   base. Ask when you cannot find it.
+   base. Ask when you cannot find it. You will not work in it directly (step
+   4); read `../../references/git-worktrees.md` now.
 2. **Check that the user can push there**
    (`gh repo view <owner>/<repo> --json viewerPermission`). With read access
    only, say so before any work, and ask how the change will get in: a fork
    (a new repository under the user's account, an outward action), access from
    the owners, or someone else's pull request.
-3. **Check the working copy.** `git status`. When it has uncommitted changes
-   that are not this phase's, stop and ask: the user may commit them, move
-   them, or prefer a separate worktree (`git worktree add`). Never stash or
-   discard them.
-4. **Continue, don't restart, a phase in progress.** When the phase already has
-   a branch whose pull request is open or not created yet, switch to it, fetch,
-   and say how far it is behind the base. Do not rebase, merge the base in, or
-   force-push without the user's yes.
-5. **Otherwise create a new branch from the fresh base.** The base is the
-   branch the plan names for that repository, or else the repository's default
-   branch.
-   - `git fetch origin <base>`, then `git switch -c <branch> origin/<base>`.
+3. **Continue, don't restart, a phase in progress.** When the phase already has
+   a branch whose pull request is open or not created yet, continue it in its
+   worktree and keep it up to date, as the reference describes ("A worktree
+   per task", step 4, and "Keep the branch up to date").
+4. **Otherwise create a new branch from the fresh base** in a worktree of
+   yours, as "A worktree per task" in the reference describes. The base is the
+   branch the plan names for that repository, or else the repository's
+   default branch.
    - Name the branch for the phase, in the style of the user's recent branches
      in that repository (a personal prefix, a ticket, kebab case). The name
      says what the phase does; a phase number alone is not enough.
@@ -193,10 +193,13 @@ needs no branch: do its outward actions, asking before each one.
    - When the user wants this phase stacked on an earlier phase that is not
      merged yet, branch from that phase's branch instead, and say that its pull
      request must be merged first.
-6. Add the branch to the card's `branches` as `<repo>:<branch>`, so that this
+5. Add the branch to the card's `branches` as `<repo>:<branch>`, so that this
    session and others find the case by it; set `updated` and rebuild the
    index.
-7. Tell the user the repository, the base and its commit, and the new branch.
+6. Tell the user the repository, the base and its commit, the branch, and the
+   worktree's path.
+7. When the task's last phase is merged or closed, offer to remove its
+   worktrees, as the reference describes.
 
 ## Implementation process
 
@@ -308,8 +311,8 @@ A run is done only when:
 
 - The phases' states were reconciled, and every disagreement was settled with
   the user.
-- The phase was implemented on its own branch from an up-to-date base, or needed
-  no branch because it changes no code.
+- The phase was implemented on its own branch, in a worktree of yours, from an
+  up-to-date base, or needed no branch because it changes no code.
 - Its checks before the pull request pass (or their limits are explained), and
   their automated `- [x]` items are checked off in the plan.
 - The pull request was opened through `/dev-skills:pr` on the user's yes, or the
