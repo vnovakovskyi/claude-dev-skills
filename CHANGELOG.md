@@ -30,8 +30,8 @@ To see which version you have installed, run `claude plugin list`.
   `references/kb-migrations.md` on the user's yes — idempotent, so a stopped
   run is run again — and never deletes knowledge. The first migration renames `research*.md` rounds
   to `investigation*.md` (and fixes links to them across the knowledge base),
-  fills `branches` from the cards' outcomes, pull requests, and `.active`,
-  retires `docs/.active`, and registers the knowledge base.
+  fills `branches` from the cards' outcomes and pull requests, retires
+  `docs/.active`, and registers the knowledge base.
 - `research-codebase` is phase 2 of the main line. Run without a question
   after `investigate`, it takes the case's questions for the code and finds
   what the code already has for the task: an existing implementation, work
@@ -62,18 +62,6 @@ To see which version you have installed, run `claude plugin list`.
   the code beyond naming the areas the task touches: it splits the unknowns
   into questions for the code and questions for people, and adds the task's
   acceptance criteria. `/dev-skills:research` no longer exists.
-- `plan`, `implement`, `pr`, `architecture`, `data-model`, and the phase gate
-  read `investigation*.md` and `codebase*.md`. A knowledge base with older
-  `research*.md` rounds is moved by `migrate-knowledge-base`.
-- `research-codebase` reads the latest code instead of the local checkout: it
-  fetches, and reads `origin/<default>` (or the task's branch, pull request, or
-  stash) straight from git's objects (`git show`, `git grep`), with no
-  checkout, so a checkout on an old branch, or one
-  another session is working in, is never switched or read by mistake. Looking
-  for work already started, it also checks the remote's branches, other
-  worktrees, and stashes, and searches for the ticket's full key.
-- `investigate` writes a later round in a case as what changed since the
-  earlier rounds, not as a repeat of them.
 - **Breaking:** the knowledge base belongs to the task, not to the folder
   Claude was started in. `~/.claude/dev-skills.json` lists your knowledge
   bases and the folders each one covers; a task uses the one that covers its
@@ -101,6 +89,29 @@ To see which version you have installed, run `claude plugin list`.
   file named `.approved` is never written by Claude, and only the knowledge
   base is open before approval, not a repository's `docs/`.
   `tests/gate-test.sh` runs the gate through all of this.
+- **Breaking:** after the update, every skill that uses the knowledge base
+  stops on one written by 1.0.0 until you run
+  `/dev-skills:migrate-knowledge-base` once.
+- **Breaking:** update both plugins together. phase-gate 1.0.0 checks
+  `docs/.active` and `research*.md`, which the migration retires, so with the
+  old gate every source edit stays blocked:
+  `claude plugin update phase-gate@novakovskyi-dev-skills`.
+- **Breaking:** `implement` writes the code in a git worktree next to the
+  clone (`<repo>-<short name>`), not in the checkout you have open. Open that
+  folder in your editor, and start Claude in the folder that holds your
+  repositories, so that the worktree is inside its working directories.
+- `plan`, `implement`, `pr`, `architecture`, `data-model`, and the phase gate
+  read `investigation*.md` and `codebase*.md`. A knowledge base with older
+  `research*.md` rounds is moved by `migrate-knowledge-base`.
+- `research-codebase` reads the latest code instead of the local checkout: it
+  fetches, and reads `origin/<default>` (or the task's branch, pull request, or
+  stash) straight from git's objects (`git show`, `git grep`), with no
+  checkout, so a checkout on an old branch, or one
+  another session is working in, is never switched or read by mistake. Looking
+  for work already started, it also checks the remote's branches, other
+  worktrees, and stashes, and searches for the ticket's full key.
+- `investigate` writes a later round in a case as what changed since the
+  earlier rounds, not as a repeat of them.
 - `implement` works in a git worktree of its own for each task, next to the
   clone, with a new branch from the latest `origin/<base>`, and never
   switches the branch of a checkout another session may be using. It offers
@@ -112,7 +123,6 @@ To see which version you have installed, run `claude plugin list`.
   `plugins/dev-skills/references/git-worktrees.md`.
 - The knowledge base keeps out secrets only. Data about colleagues, customers,
   or users may go in when the task needs it.
-
 - `pr`, `investigate`, `research-codebase`, and `update-memory` give `reindex.sh`
   its full path (`${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh`). Without it a
   skill could not always find the script and edited `docs/INDEX.md` by hand,
