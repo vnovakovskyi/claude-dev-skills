@@ -53,7 +53,7 @@ and tells the user what changed in the plugin since they last migrated.
 
 1. **Find the knowledge bases:** the docs root in `$ARGUMENTS`; for `all`,
    every entry in the registry (`~/.claude/dev-skills.json`); otherwise the
-   one "Where it lives" in the reference finds. Say which.
+   one steps 1–3 of "Where it lives" in the reference find. Say which.
 2. **Read each one's format and plugin version.** Current: nothing to migrate,
    only the plugin notes. Newer than the reference: tell the user to update
    the plugin, and stop for that one.

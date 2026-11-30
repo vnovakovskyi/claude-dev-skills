@@ -14,8 +14,10 @@ Rules for every step:
   overwritten by a rename is kept, and both are reported. Only a pointer file
   that holds no knowledge (such as `.active`) may be removed, and only on the
   user's yes.
-- **Links follow renames.** After renaming a file, update the references to
-  its old name everywhere in the knowledge base. A migration marker line
+- **Links follow renames.** After renaming a case's file, update the
+  references to it — by its case path, or by its bare name inside its own
+  case — everywhere in the knowledge base; a project's own file of the same
+  name is not one of them. A migration marker line
   (below) is not a reference: leave it as it is.
 
 A new section is added with every pull request that changes the format, under
