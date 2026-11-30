@@ -34,8 +34,10 @@ which folders.
 Steps:
 
 1. **Register the knowledge base.** When the registry has no entry for this
-   docs root, offer one: the docs root as `path`, its parent folder as
-   `covers`. Write it on the user's yes.
+   docs root, offer one: the docs root as `path`, and as `covers` its parent
+   folder — or, when the docs root sits inside a repository, the folder that
+   holds that repository, so that `implement`'s worktrees next to it are
+   covered too. Write it on the user's yes.
 2. **Rename research rounds.** In every case, `research.md` becomes
    `investigation.md`, and `research-<YYYY-MM-DD>-<subject>.md` becomes
    `investigation-<YYYY-MM-DD>-<subject>.md`. Before renaming, put a first
@@ -72,4 +74,10 @@ Tell the user:
   finds what the code already has for the case's task.
 - A case is found by its branch or by name; there is no active case any more.
 - phase-gate approves a case with `echo <slug> >> <docs root>/.approved`, and
-  only on the branches its card lists.
+  only on the branches its card lists. When the gate is installed, update it
+  too (`claude plugin update phase-gate@novakovskyi-dev-skills`): phase-gate
+  1.0.0 looks for `docs/.active` and `research*.md`, and blocks every edit
+  after this migration.
+- `implement` writes code in a git worktree next to the clone, not in the
+  checkout you have open. Start Claude in the folder that holds your
+  repositories, so the worktree is inside its working directories.

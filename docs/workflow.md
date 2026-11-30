@@ -36,7 +36,8 @@ they disagree, so work done by hand or in another session is not redone.
 
 ## The main line
 
-Run Claude Code inside your project and start with:
+Run Claude Code in the folder that holds your repositories — the knowledge
+base and `implement`'s worktrees sit next to them — and start with:
 
 ```text
 /dev-skills:investigate <the task in your own words, or a ticket key or link>
@@ -79,10 +80,10 @@ You can run several sessions at once, each on its own task:
 
 - **Code.** `implement` never switches the branch of a checkout another
   session may be using. A task gets its own git worktree — one more working
-  folder of the same clone — next to the clone (`mono-fs-2136` next to
-  `mono`), with a new branch from the latest `origin/<base>`. A phase that
+  folder of the same clone — next to the clone (`shop-abc-123` next to
+  `shop`), with a new branch from the latest `origin/<base>`. A phase that
   runs while another session works in that worktree gets one of its own
-  (`mono-fs-2136-p3`). When the task's last pull request is merged,
+  (`shop-abc-123-p3`). When the task's last pull request is merged,
   `implement` offers to remove them.
 - **A fresh base.** Before every push, and when `implement` continues a
   branch, the branch takes in what the base gained: a rebase while it was
@@ -163,7 +164,8 @@ each one covers:
 For each task the skills take the knowledge base that covers the repository
 the task is about, decide again when the conversation moves on to another task,
 and name the one they use in every answer. Without a registry entry they look
-upward from the repository for a `docs/INDEX.md` and offer to add it; when they
+upward from the repository for a `docs/` with an `INDEX.md` or `cases/`, and
+offer to add it; when they
 find nothing, they ask. They search the other registered knowledge bases on the
 current format for prior work too, but write only into the task's own.
 

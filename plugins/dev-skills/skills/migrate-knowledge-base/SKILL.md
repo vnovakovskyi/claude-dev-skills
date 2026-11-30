@@ -60,9 +60,9 @@ and tells the user what changed in the plugin since they last migrated.
 3. **Collect the steps:** every section of `kb-migrations.md` from that format
    up to the current one.
 4. **Collect what changed in the plugin:** the CHANGELOG entries after the
-   recorded plugin version, up to the installed one; with none recorded, those
-   of the release that brought the knowledge base's next format. Read the
-   CHANGELOG from the repository `plugin.json` names (on GitHub:
+   recorded plugin version, up to the installed one; with none recorded, every
+   release from 2.0.0, the first that records it. Read the CHANGELOG from the
+   repository `plugin.json` names (on GitHub:
    `gh api repos/<owner>/<repo>/contents/CHANGELOG.md --jq .content | base64 -d`);
    when it cannot be read, give its link.
 5. **Dry run.** For every step, find what it would change — files to rename,
