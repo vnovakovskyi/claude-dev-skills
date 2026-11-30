@@ -53,7 +53,7 @@ existing model). Below, "the case" means `docs/cases/<slug>/`.
    - Data model review,
    - Migration/redesign proposal.
 2. Read relevant docs:
-   - the case's `case.md`, `investigation*.md`, `codebase*.md`, `plan*.md`, and `architecture.md` (an older case: `research*.md`), if present.
+   - the case's `case.md`, `investigation*.md`, `codebase*.md`, `plan*.md`, and `architecture.md`, if present.
 3. Inspect source code, schema files, migrations, ORM entities, repositories, queries, DTOs, and API contracts if present.
 4. Identify key entities, relationships, lifecycle rules, constraints, and invariants.
 5. Identify risks: duplication, missing constraints, bad indexes, unclear ownership, leaky abstractions, migration risk, data loss risk.

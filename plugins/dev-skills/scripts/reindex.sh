@@ -18,6 +18,23 @@ if [[ ! -d "$ROOT" ]]; then
   exit 1
 fi
 
+# The knowledge-base format this plugin writes. Keep it equal to the format
+# references/knowledge-base.md describes, and raise both together.
+FORMAT=2
+
+# A new knowledge base, whose first index this run builds, gets .version. One
+# that already has an index but no .version is from format 1.
+if [[ ! -f "$ROOT/.version" ]]; then
+  if [[ -f "$ROOT/INDEX.md" ]]; then
+    echo "reindex: $ROOT has no .version: it is format 1, run /dev-skills:migrate-knowledge-base" >&2
+  else
+    plugin_json="$(dirname "$0")/../.claude-plugin/plugin.json"
+    version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$plugin_json" 2>/dev/null | head -n 1 || true)"
+    printf 'format: %s\nplugin: %s\n' "$FORMAT" "${version:-unknown}" > "$ROOT/.version"
+    echo "reindex: wrote $ROOT/.version (format $FORMAT)" >&2
+  fi
+fi
+
 # Print the frontmatter of $1 as "key<TAB>value" lines. Inline lists lose their
 # brackets and quotes: [a, "b"] -> a, b
 frontmatter() {

@@ -120,6 +120,14 @@ submitting:
   `plugins/dev-skills/references/git-worktrees.md`: a worktree per task, never
   a branch switch in a checkout that is not the skill's, and the base taken in
   before every push. Skills point to it instead of restating it.
+- **A change to the knowledge-base format** — a file renamed, a card field
+  added or changed, a file retired — raises the format number in
+  `plugins/dev-skills/references/knowledge-base.md` and in
+  `plugins/dev-skills/scripts/reindex.sh` (`FORMAT`), and adds a section to
+  `plugins/dev-skills/references/kb-migrations.md` with idempotent steps and
+  what to tell the user. Skills then read only the new format; old knowledge
+  bases are moved by `/dev-skills:migrate-knowledge-base`, not read by
+  compatibility code.
 - **Comments in code** that skills write follow
   `plugins/dev-skills/references/code-comments.md`: as few as possible. Skills
   that write or suggest code point to it.
@@ -150,7 +158,8 @@ A release is made by the maintainer:
 
 1. On `dev`, set the new version in both `plugin.json` files, rename
    **Unreleased** in `CHANGELOG.md` to the version and date, and open a new empty
-   **Unreleased**.
+   **Unreleased**. In `plugins/dev-skills/references/kb-migrations.md`, replace
+   "dev-skills Unreleased" in section titles with the version.
 2. Open a pull request from `dev` into `main`, titled `Release X.Y.Z`.
 3. Merge it **with a merge commit, not a squash**. The two branches then keep a
    shared history, and the next release pull request shows only what is new.
@@ -161,7 +170,7 @@ A release is made by the maintainer:
 
 ```text
 .claude-plugin/marketplace.json     the marketplace: lists the two plugins
-plugins/dev-skills/                 the plugin with the eleven skills
+plugins/dev-skills/                 the plugin with the twelve skills
   .claude-plugin/plugin.json
   skills/<name>/SKILL.md
 plugins/phase-gate/                 the plugin with the optional hard gate

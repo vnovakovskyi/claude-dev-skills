@@ -51,8 +51,9 @@ checkout it lands in is approved:
 
 - the case's card lists that branch in `branches`, as `<repo>:<branch>` —
   `implement` adds it when it creates the branch, `pr` when it is missing;
-- the case's folder has an `investigation*.md` or a `codebase*.md` (a case
-  from before `investigate`: a `research*.md`), and a `plan*.md`;
+- the case's folder has an `investigation*.md` or a `codebase*.md`, and a
+  `plan*.md` (a knowledge base from an older version:
+  `/dev-skills:migrate-knowledge-base` first);
 - `.approved` lists the case.
 
 A shell command is judged by the branch of the working directory; the gate

@@ -31,9 +31,9 @@ in one of two modes.
 **Pick the mode.**
 
 - Task mode when `$ARGUMENTS` is empty and the case "Which case" in the
-  reference finds (this conversation's, or the current branch's) has an `investigation*.md`,
-  a `codebase*.md`, or an older `research*.md`, or when `$ARGUMENTS` names a
-  case, a ticket, or a task
+  reference finds (this conversation's, or the current branch's) has an
+  `investigation*.md` or a `codebase*.md`, or when `$ARGUMENTS` names a case,
+  a ticket, or a task
   and asks what the code has for it.
 - Question mode when `$ARGUMENTS` is a question about the code, or an area to
   explain.
@@ -89,12 +89,12 @@ that: the problem, the people, the acceptance criteria, the open questions.
    and say which one you took.
 
    In task mode, the questions come from the case: read `case.md` and the
-   latest `investigation*.md` (an older case may have `research*.md` instead),
-   above all its "Questions for the code" and the areas it names. Add the
+   latest `investigation*.md`, above all its "Questions for the code" and the areas it names. Add the
    questions every task asks of the code: is the task already done in part, has
    work on it started, how does the flow it changes work today, and where will
    the change land. Note any code research the case already holds — a
-   `codebase*.md`, or the code sections of an older `research*.md` — and the
+   `codebase*.md`, or the code sections of an investigation migrated from an
+   older `research.md` (its first line says so) — and the
    commit it records; step 5 checks what changed since.
 2. **Find the scope, and fetch.** When the working directory is one
    repository, that is the scope. When it holds several repositories, or the

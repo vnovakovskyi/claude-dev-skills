@@ -17,7 +17,7 @@
 #
 # Implementation is approved on a branch when <docs root>/.approved lists a case
 # whose card names that branch in "branches" (as <repo>:<branch>), and the case
-# has an investigation or code research (an older case: research) and a plan.
+# has an investigation or code research and a plan.
 # Several sessions can work at once, each on its own branch. Approve a case
 # yourself, from your terminal:
 #
@@ -209,7 +209,6 @@ key_approved() {
     card_lists_branch "$case_dir/case.md" "$key" || continue
     compgen -G "$case_dir/investigation*.md" >/dev/null \
       || compgen -G "$case_dir/codebase*.md" >/dev/null \
-      || compgen -G "$case_dir/research*.md" >/dev/null \
       || continue
     compgen -G "$case_dir/plan*.md" >/dev/null || continue
     return 0
@@ -332,6 +331,7 @@ case "$TOOL_NAME" in
     echo "Required before coding on branch $(current_branch_key || echo '<none>'):" >&2
     echo "  1. The case's card lists that branch in branches: [<repo>:<branch>]" >&2
     echo "  2. $DOCS/cases/<case>/ has investigation*.md or codebase*.md, and plan*.md" >&2
+    echo "     (a knowledge base from an older dev-skills: run /dev-skills:migrate-knowledge-base)" >&2
     echo "  3. The user runs: echo <case slug> >> $DOCS/.approved" >&2
     echo "Blocked path: ${FILE_PATH:-unknown}" >&2
     exit 2

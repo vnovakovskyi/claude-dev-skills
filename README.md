@@ -62,7 +62,11 @@ claude plugin marketplace update novakovskyi-dev-skills
 claude plugin update dev-skills@novakovskyi-dev-skills
 ```
 
-Then start a new session, or run `/reload-plugins` in an open one.
+Then start a new session, or run `/reload-plugins` in an open one. When the
+new version changed the knowledge-base format, the skills say so and stop. Run
+`/dev-skills:migrate-knowledge-base` after every update: it brings your
+knowledge base along, however many versions behind it is, and tells you what
+changed in the skills since you last ran it.
 
 `claude plugin list` shows the version you have, and
 [CHANGELOG.md](CHANGELOG.md) says what changed in each one.
@@ -85,6 +89,7 @@ Want a change before it is released? See
 | `/dev-skills:draft-message` | Drafts a message to a colleague, a product owner, a manager, or testers, in the channel you name, written the way a person writes. It never sends it. | the chat |
 | `/dev-skills:prod-evidence` | Measures a number in the running system instead of estimating it — a size, a rate, a share of traffic, how full a store is — read-only, from metrics, logs, and the store's own statistics, with the source of every value. | the chat; `evidence-<date>-<subject>.md` in a case |
 | `/dev-skills:update-memory` | Keeps what a session learned: goes through the conversation and writes each decision, finding, lesson, correction, and follow-up once, to the knowledge base, Claude's memory, or your project's own notes. `refresh` corrects what went stale; `optimize` tidies the stores up. Never commits or posts. | the knowledge base, memory, your notes |
+| `/dev-skills:migrate-knowledge-base` | Brings a knowledge base written by an older version up to the current format, across several versions at once, and tells you what changed in the plugin since you last ran it: shows every change first, backs the knowledge base up outside your repositories, and applies the steps on your yes. Never deletes knowledge. | the knowledge base |
 
 All of them run only when you type the command, except `pr`, `review-pr`,
 `draft-message`, `prod-evidence`, and `update-memory`, which also start when you
