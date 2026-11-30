@@ -36,11 +36,11 @@ Below, "the plan" means that file, and "the card" means the case's `case.md`.
 - **Never redo a phase that may already be done.** Work out the state of every
   phase first (see "Reconcile the progress"), and ask when the sources disagree.
 - **Every phase that changes code starts on its own new branch** from an
-  up-to-date base, in the task's worktree, as
+  up-to-date base, in a worktree of yours, as
   `../../references/git-worktrees.md` describes. Never switch the branch of a
-  checkout that is not yours ("Which checkouts are yours" there): another
-  session may be working in it. Never commit a phase onto the base, onto another phase's branch, or onto
-  a branch whose pull request is merged or closed.
+  checkout that is not yours: another session may be working in it. Never
+  commit a phase onto the base, onto another phase's branch, or onto a branch
+  whose pull request is merged or closed.
 - **Never discard work.** No `git stash`, `git reset --hard`, `git checkout --
   <file>`, `git clean`, or force-push unless the user asks for that command.
 - Do not silently redesign the architecture.
@@ -177,22 +177,13 @@ needs no branch: do its outward actions, asking before each one.
    (a new repository under the user's account, an outward action), access from
    the owners, or someone else's pull request.
 3. **Continue, don't restart, a phase in progress.** When the phase already has
-   a branch whose pull request is open or not created yet, continue it as
-   "Continue an existing branch" in the reference describes, and bring it up
-   to date ("Keep the branch up to date") when its tree is clean; with the
-   phase's work still uncommitted, say how far it is behind and leave the
-   update to `pr`. When its worktree has uncommitted changes that are not this
-   phase's, stop and ask; never stash or discard them.
-4. **Otherwise create a new branch from the fresh base, in the task's
-   worktree.** The base is the branch the plan names for that repository, or
-   else the repository's default branch. One task has one worktree, as "One
-   worktree per task" in the reference describes:
-   - the session already runs in a worktree made for this task: use it, after
-     the checks the reference names for a worktree the environment made;
-   - the task already has a worktree from an earlier phase: create this
-     phase's branch in it, from the fresh base;
-   - otherwise fetch and add the task's worktree with a new branch from
-     `origin/<base>`.
+   a branch whose pull request is open or not created yet, continue it in its
+   worktree and keep it up to date, as the reference describes ("A worktree
+   per task", step 4, and "Keep the branch up to date").
+4. **Otherwise create a new branch from the fresh base** in a worktree of
+   yours, as "A worktree per task" in the reference describes. The base is the
+   branch the plan names for that repository, or else the repository's
+   default branch.
    - Name the branch for the phase, in the style of the user's recent branches
      in that repository (a personal prefix, a ticket, kebab case). The name
      says what the phase does; a phase number alone is not enough.
@@ -207,9 +198,8 @@ needs no branch: do its outward actions, asking before each one.
    index.
 6. Tell the user the repository, the base and its commit, the branch, and the
    worktree's path.
-7. When the task's last phase is merged or closed and its worktree has no
-   uncommitted changes, offer to remove the worktree — never the one this
-   session is working in.
+7. When the task's last phase is merged or closed, offer to remove its
+   worktrees, as the reference describes.
 
 ## Implementation process
 
@@ -321,9 +311,8 @@ A run is done only when:
 
 - The phases' states were reconciled, and every disagreement was settled with
   the user.
-- The phase was implemented on its own branch, in the task's worktree, from an
-  up-to-date base, or needed
-  no branch because it changes no code.
+- The phase was implemented on its own branch, in a worktree of yours, from an
+  up-to-date base, or needed no branch because it changes no code.
 - Its checks before the pull request pass (or their limits are explained), and
   their automated `- [x]` items are checked off in the plan.
 - The pull request was opened through `/dev-skills:pr` on the user's yes, or the

@@ -16,8 +16,8 @@ the normal flow. The discipline lives in the skills themselves:
   actions, and a rollback, plus an explicit "Out of Scope". `plan` never writes
   code — it ends by asking you to review and then run `/dev-skills:implement`.
 - `implement` does **one phase at a time**, each on its own new branch from an
-  up-to-date base, in the task's own worktree. It implements the phase, runs the automated checks that need
-  no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
+  up-to-date base, in a worktree of its own. It implements the phase, runs the
+  automated checks that need no pull request, ticks the `- [x]` boxes in the plan, asks you before handing
   off to `pr`, runs the checks that need the open pull request, and then
   **pauses and waits for you** to confirm manual verification before the next
   phase. It reads plans in any language: it recognizes a phase's parts by what
@@ -75,26 +75,20 @@ you are ready for the next phase.
 
 ## Parallel sessions
 
-You can run several sessions at once, each on its own task. They never get in
-each other's way:
+You can run several sessions at once, each on its own task:
 
 - **Code.** `implement` never switches the branch of a checkout another
-  session may be using. Each task gets one git worktree — one more working
+  session may be using. A task gets its own git worktree — one more working
   folder of the same clone — next to the clone (`mono-fs-2136` next to
-  `mono`); every phase of the task gets a new branch in it from the latest
-  `origin/<base>`, and a phase that runs while another one holds the worktree
-  gets its own (`mono-fs-2136-p3`). A session that already runs in a worktree made for the task
-  works there. A branch still checked out in the shared clone from earlier is
-  left alone until you say how to go on. When the task's last pull request is
-  merged, `implement` offers to remove its worktree.
-- **A fresh base.** At the start of every run on an existing branch, and in
-  `pr` before every push, the branch first takes in what its own remote branch
-  gained (a suggestion applied on GitHub), then what the base gained: a rebase
-  while it was never pushed, a merge once it was — on whichever remote it was
-  pushed to, a fork included — so nothing needs a force-push. A stacked branch
-  follows the branch below it. Uncommitted changes that are not the change's
-  own, and a conflict that cannot be resolved cleanly, stop the run and are
-  shown to you.
+  `mono`), with a new branch from the latest `origin/<base>`. A phase that
+  runs while another session works in that worktree gets one of its own
+  (`mono-fs-2136-p3`). When the task's last pull request is merged,
+  `implement` offers to remove them.
+- **A fresh base.** Before every push, and when `implement` continues a
+  branch, the branch takes in what the base gained: a rebase while it was
+  never pushed, a merge once it was, so nothing needs a force-push. When it
+  is unclear where the branch is pushed, or a conflict cannot be resolved
+  cleanly, the skill asks you.
 - **The case.** Each session finds its case by its branch, not by a shared
   pointer (see "The knowledge base" below).
 
