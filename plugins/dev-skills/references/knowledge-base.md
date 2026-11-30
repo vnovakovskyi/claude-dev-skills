@@ -68,9 +68,8 @@ plugin: 2.0.0
 This reference describes **format 2**.
 
 - **Which format a knowledge base has.** The `format` line of `.version`.
-  Without the file: format 1 when the docs root already holds `INDEX.md` or
-  `cases/` (it was written before the file existed); otherwise it is new, and
-  current.
+  Without the file: format 1 when the docs root already holds `INDEX.md` (it
+  was written before the file existed); otherwise it is new, and current.
 - **Older than this reference's:** tell the user to run
   `/dev-skills:migrate-knowledge-base`, and stop: an older knowledge base
   holds files under names this reference does not read, and new files would
@@ -81,14 +80,11 @@ This reference describes **format 2**.
   base. For the task's knowledge base, tell the user to update the plugin, and
   stop; another registered one is left out of the prior-work search, with a
   note naming it.
-- **A new knowledge base** gets `.version` with the current format and the
-  installed plugin version (`version` in the plugin's
-  `.claude-plugin/plugin.json`) when its first file is written. `reindex.sh`,
-  which every skill runs after writing, adds it when it is missing and the
-  knowledge base holds nothing from format 1 (no `cases/*/research*.md`, no
-  `.active`).
-- **A migration in progress** leaves `.migrating` in the docs root. Treat the
-  knowledge base as older than this reference's until it is gone.
+- **A new knowledge base** gets `.version` from `reindex.sh`, which every
+  skill runs after writing: it writes the current format and the installed
+  plugin version when it builds the first `INDEX.md` of a docs root. A docs
+  root that already has an index but no `.version` is format 1, and
+  `reindex.sh` says to migrate it.
 
 What changed between formats, and how to move from one to the next, is in
 `kb-migrations.md` next to this file.

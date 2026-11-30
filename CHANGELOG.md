@@ -20,17 +20,15 @@ To see which version you have installed, run `claude plugin list`.
 - `migrate-knowledge-base` brings a knowledge base written by an older version
   up to the current format, across several versions at once. The knowledge
   base records its format in `docs/.version` (format 2 with this release; no
-  file in a knowledge base that already has cases means format 1; a new one is
-  current, and `reindex.sh` records it), and the plugin version that last
-  migrated it. Every skill stops on
+  file in a knowledge base that already has an `INDEX.md` means format 1; a
+  new one is current, and `reindex.sh` records it when it builds the first
+  index), and the plugin version that last migrated it. Every skill stops on
   an older format and points to the migration. The migration shows every
   change first, together with the plugin's CHANGELOG entries since the
   recorded version, backs the knowledge base up into
-  `~/.claude/dev-skills/backups/` without ever overwriting an earlier archive,
-  marks a run in progress in `.migrating` so that a stopped run resumes with
-  its first backup and its notes,
-  applies the steps from `references/kb-migrations.md` on the user's yes, and
-  never deletes knowledge. The first migration renames `research*.md` rounds
+  `~/.claude/dev-skills/backups/`, applies the steps from
+  `references/kb-migrations.md` on the user's yes — idempotent, so a stopped
+  run is run again — and never deletes knowledge. The first migration renames `research*.md` rounds
   to `investigation*.md` (and fixes links to them across the knowledge base),
   fills `branches` from the cards' outcomes, pull requests, and `.active`,
   retires `docs/.active`, and registers the knowledge base.

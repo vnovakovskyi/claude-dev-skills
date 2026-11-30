@@ -22,16 +22,14 @@ fi
 # references/knowledge-base.md describes, and raise both together.
 FORMAT=2
 
-# A knowledge base without .version gets one, unless it holds files from
-# format 1 or a migration is in progress: those go through
-# /dev-skills:migrate-knowledge-base.
+# A new knowledge base, whose first index this run builds, gets .version. One
+# that already has an index but no .version is from format 1.
 if [[ ! -f "$ROOT/.version" ]]; then
-  if [[ -f "$ROOT/.migrating" || -f "$ROOT/.active" ]] \
-    || compgen -G "$ROOT/cases/*/research*.md" >/dev/null; then
-    echo "reindex: $ROOT has no .version and holds files from format 1: run /dev-skills:migrate-knowledge-base" >&2
+  if [[ -f "$ROOT/INDEX.md" ]]; then
+    echo "reindex: $ROOT has no .version: it is format 1, run /dev-skills:migrate-knowledge-base" >&2
   else
     plugin_json="$(dirname "$0")/../.claude-plugin/plugin.json"
-    version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$plugin_json" 2>/dev/null | head -n 1)"
+    version="$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$plugin_json" 2>/dev/null | head -n 1 || true)"
     printf 'format: %s\nplugin: %s\n' "$FORMAT" "${version:-unknown}" > "$ROOT/.version"
     echo "reindex: wrote $ROOT/.version (format $FORMAT)" >&2
   fi
