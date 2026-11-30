@@ -112,9 +112,10 @@ something lives, how a flow runs from its entry point to its side effects, why
 a line is the way it is (from `git log` and `git blame`). Use it whenever you
 want to understand a part of the code, inside the workflow or outside it.
 
-It changes no code and no checkout: it fetches, and reads the latest code from
-a temporary worktree, with hooks and filters off, that it removes afterwards, or a checkout in place when the question or the task is about the
-work in it. It answers in the chat, backs every
+It changes no code and no checkout: it fetches, and reads the latest code
+straight from git's objects (`git show`, `git grep`) — no checkout, nothing
+written — or a checkout in place when the question or the task is about the
+uncommitted work in it. It answers in the chat, backs every
 statement with a file and line, and says what it could not confirm. It describes the code without
 suggesting changes unless you ask for them; where the code contradicts itself,
 it lists both sides. Ask it how big a change would be, or in what order to do
@@ -198,9 +199,11 @@ service, the work continues in the same case.
   reports what it found as "Prior work".
 - `investigate` picks the case, continuing a matching one or creating a new
   one. There is no shared "case in progress", because several sessions may
-  work at once: a skill takes the case you name, else the one whose card lists
-  the current branch (`branches`, filled in by `implement`), else the one the
-  conversation is about, and says which it took.
+  work at once: a skill takes the case you name, else the one the
+  conversation is working on now (after you move to another task in the same
+  conversation, that task's), else the one whose card lists the current branch
+  (`branches`, filled in by `implement` and `pr`) — how a new session picks up
+  work in progress — and says which it took, asking when they differ.
 - `research-codebase` (without a question), `plan`, `architecture`, and
   `data-model` write into that case;
   `implement` marks it `in-progress`; `pr` records the pull request, the

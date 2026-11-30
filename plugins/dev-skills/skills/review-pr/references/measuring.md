@@ -15,7 +15,8 @@ other way round.
 - **Numbers, not dumps.** Download raw data into a new, empty folder in your
   scratch directory, reduce it to counts, and delete it as soon as you have
   them. The lines of the one user or request a finding is about may be quoted
-  when the finding needs them.
+  in the saved review when the finding needs them — never in a draft comment
+  or anything posted to the pull request.
 - **Every number has a source:** the system, the query or command, and the
   time window. A derived number shows its arithmetic.
 - **Ask for access early.** When a measurement needs access only the user can
