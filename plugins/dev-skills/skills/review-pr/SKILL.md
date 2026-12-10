@@ -244,8 +244,9 @@ Go through the change along these lines. Skip the ones that do not apply.
    checkable from here.
 
 **Checklists by kind of change.** When the change is a cache, a migration, a
-message producer or consumer, an endpoint, a call to an external service, or a
-dependency or framework upgrade, go through its list in
+message producer or consumer, an endpoint, a call to an external service, a
+dependency or framework upgrade, a timeout or other tuning value, an alert or
+monitoring rule, or a build or CI change, go through its list in
 `references/checklists.md` as well, against the paths and inputs from Step 4.
 
 **Size the work.** A pull request you can read in one pass: review it yourself.
@@ -336,6 +337,28 @@ For each candidate, try to prove it wrong before you keep it:
 Do the same with every point already raised on the pull request: agree,
 disagree, or add what it missed, each with evidence.
 
+**What you suggest is checked the same way.** A suggested fix is code the
+author will merge on your word, and a wrong one is worse than none:
+
+- Find every place the code or the value you change is used, not only the path
+  of the finding. A setting often drives more than one path: a client's
+  request timeout can also bound connecting at startup. Check the change on
+  each, the slowest legitimate case included (`references/checklists.md`,
+  "A timeout, limit, or other tuning value").
+- A number you suggest says where it comes from: a measurement, a documented
+  default, the library's source. Never a round guess.
+- When one cheap run settles it, apply the fix in the temporary worktree and
+  run the tests and the path it touches. Say in the suggestion what you
+  checked, and which path you could not.
+- When you set a point aside because its condition does not hold yet (a
+  version, a flag, a size), and an ordinary later change will make it hold (a
+  planned upgrade, a dependency bot, growth), say which change, and suggest
+  the cheap guard now.
+
+A line in "Checked and fine" is a claim the user relies on, so it needs the
+same evidence as a finding. When the evidence is thin, move the line to the
+points you did not check.
+
 ## Step 8 — Save the review, and give a short summary
 
 **First check the head again** (`gh pr view <n> --json headRefOid`) and the CI
@@ -415,6 +438,7 @@ own pull request, which to fix. Do not post anything in this step.
 - [ ] Nothing was posted, submitted, approved, or resolved; the user's working tree is as it was, and every temporary worktree is removed.
 - [ ] The file says how the change works (Step 4), every path to the changed code was checked, and when a checklist in `references/checklists.md` matches the change, it was gone through.
 - [ ] Every finding has a file and line, a concrete failure case, and a verdict; its cited lines were reopened at the current head, and its excerpt in the file comes unedited from `scripts/excerpt.sh`.
+- [ ] Every suggested fix was checked on every path that uses what it changes, and every number in it has a source; every "Checked and fine" line has evidence.
 - [ ] Every requirement is mapped to a test, and the core requirement was broken to see the tests fail — or the file says why not.
 - [ ] Every claim of the description, rollout and recovery included, is checked or listed as not checked; points already raised are marked as such; problems that predate the pull request are outside the findings.
 - [ ] A number from a running system was measured read-only, or the finding names the measurement that would settle it.

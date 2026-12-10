@@ -112,3 +112,61 @@ touch. The risk the description names is one item on this list, not its edge.
 - **Before and after.** When the pull request compares the old and new
   versions, check that the comparison used those real requests, not only the
   unauthenticated or error paths.
+
+## A timeout, limit, or other tuning value
+
+A timeout, a pool or batch size, a retry count, a time to live, a rate limit —
+whether the pull request sets it or a review suggests it.
+
+- **Every place it applies.** One setting often bounds more than the call it
+  was set for: a client's request timeout can also bound connecting and the
+  handshake at startup, a pool size can cap startup, a retry count multiplies a
+  timeout. Find every use in the library's documentation or source, and check
+  the value on each.
+- **The slowest legitimate case.** Compare the value with the worst normal
+  case, not the typical one: a cold start, the first connection, failover, the
+  biggest payload, the high percentiles of a measured latency. Measure it
+  (`measuring.md`) rather than estimate it.
+- **Units and scope.** Milliseconds or seconds; per instance or in total; per
+  request, per batch, or per attempt.
+- **Against its neighbours.** A caller that gives up before the callee's
+  retries end; a lock or lease that expires before the work does; a time to
+  live shorter than the refresh; a backoff longer than the window something
+  watches it in.
+- **What happens at the limit.** An error the caller handles, a retry, or a
+  service that cannot start.
+
+## An alert or monitoring rule
+
+- **Against the rhythm of what it watches.** Compare the window and the
+  pending duration with the cadence of the thing measured: retries and their
+  backoff, job schedules, the scrape interval. A window shorter than the gap
+  between two attempts makes the alert fire and resolve on every attempt; a
+  long one hides a short outage.
+- **A failure walked through.** Take a real failure and its recovery: when the
+  rule fires, whether it stays firing while the problem lasts, when it
+  resolves, and what it does after a restart or a deploy (counters reset,
+  series disappear).
+- **No data.** What the rule does when the series is missing: the service is
+  down, not deployed yet, or the metric was renamed.
+- **Labels.** Whether one incident splits into many alerts or different ones
+  merge into one, and whether the labels the text and the routing use are on
+  the series.
+- **The text.** It names what broke and the first step to take, and the step
+  holds for every case the rule covers, not only the common one. Check the
+  behavior above before the wording.
+
+## A build or CI change
+
+- **Flags against the tool versions.** A flag the build relies on (skip the
+  tests, offline, a profile) is honored by a particular version of a particular
+  plugin or tool. Check which one honors it at the versions in the build, and
+  whether an upgrade already on its way (a dependency bot, a parent version, a
+  new runner image) changes that. An explicit guard is cheap now and an outage
+  later.
+- **Every build that runs it.** Local, pull request CI, image build, release,
+  and scheduled jobs: the working directory, environment variables,
+  credentials, and caches each of them has.
+- **What the artifact contains.** Compare the artifact or image of the base and
+  the head when the change can alter it: files, versions, timestamps, the
+  entry point.

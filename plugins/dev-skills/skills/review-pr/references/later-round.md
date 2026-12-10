@@ -20,7 +20,11 @@ pull request again:
    Step 6.
 5. Review the delta by Steps 5–7. Re-check the claims the delta or the new
    description touches, and say that the rest are unchanged.
-6. Run the tests the delta touches, and on the merge result when the base
+6. Go through every list in `checklists.md` that matches the pull request,
+   over the whole pull request and not only the delta. A question an earlier
+   round did not ask is asked now, on code that did not change too. In the
+   file, name the questions this round asked for the first time.
+7. Run the tests the delta touches, and on the merge result when the base
    changed the same modules.
 
 Do a full pass instead when the delta touches most of the pull request, or the
