@@ -9,6 +9,11 @@ them. What changes is the outcome:
   concrete change, in the file and lines it touches — in place of **Draft
   comment**. The chat summary says the fix in a few words.
 - Nothing is posted, not even a pending review.
+- No replies either. A point someone else raised, a person or a bot, gets its
+  verdict and evidence in the review file as usual: one you agree with becomes
+  a finding with a **Fix:**, one you disagree with stays a verdict. Do not
+  draft a reply to its thread or offer to write one, in the file or in the
+  chat. Whether to answer is the user's call.
 - When the pull request was written in this same session, you know what the
   author meant, and a review must not lean on that. Hand Step 5 to a subagent
   that has not seen the work: the brief in `subagent-brief.md`, its area the

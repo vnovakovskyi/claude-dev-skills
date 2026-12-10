@@ -60,7 +60,9 @@ To see which version you have installed, run `claude plugin list`.
   later change. Lines in "Checked and fine" need evidence too. Three more
   checklists: a timeout or other tuning value, an alert or monitoring rule, and
   a build or CI change. A later round goes through the matching checklists
-  over the whole pull request, not only the delta.
+  over the whole pull request, not only the delta. On the user's own pull
+  request it no longer drafts or offers replies to threads others opened: their
+  points get a verdict in the review file, and answering is left to the user.
 - **Breaking:** `research` is renamed `investigate`, and the main line is now
   `investigate → research-codebase → plan → implement → pr`. `investigate`
   works out the task — a ticket from any issue tracker, read with whatever tool
