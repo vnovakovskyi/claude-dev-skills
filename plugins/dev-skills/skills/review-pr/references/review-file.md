@@ -33,7 +33,7 @@ The review file holds the whole review in this shape:
 - **Problem:** what is wrong, in one or two sentences.
 - **When it goes wrong:** the concrete input or sequence, and the wrong result.
 - **Evidence:** the lines and the trace that show it.
-- **Suggestion:** the smallest change that fixes it; options when there are several.
+- **Suggestion:** the smallest change that fixes it; options when there are several. Then what you checked about it (Step 7): the other places it applies, what you ran, and the source of any number in it.
 - **Already raised:** by whom, and whether you agree — or "no".
 - **Draft comment:** (on the user's own pull request: **Fix:** — the change to make)
   > The text to post, in the user's voice and the pull request's language.
