@@ -32,7 +32,7 @@ first, and search the knowledge base as it describes: an earlier review or
 design of the same service is the starting point. The output belongs to a case:
 the one the reference's "Which case" finds when the request is part of it, else
 a new case (kind `review` for documenting or reviewing an
-existing service). Below, "the case" means `docs/cases/<slug>/`.
+existing service). Below, "the case" means `<docs root>/cases/<slug>/`.
 
 ## Hard rules
 
@@ -51,7 +51,10 @@ existing service). Below, "the case" means `docs/cases/<slug>/`.
 2. Read relevant docs:
    - the case's `case.md`, `investigation*.md`, `codebase*.md`, and `plan*.md`, if present.
    - Existing README/docs.
-3. Inspect source code and infrastructure if this is an existing service.
+3. Inspect source code and infrastructure if this is an existing service: the
+   latest code, read from git objects at `origin/<default>` (or the task's
+   branch) as `research-codebase` reads it, not whatever the local checkout
+   is on.
 4. Identify modules, boundaries, dependencies, external systems, data flows, and runtime/deployment model.
 5. Identify architectural risks and improvement options.
 6. Recommend an architecture or architecture changes.

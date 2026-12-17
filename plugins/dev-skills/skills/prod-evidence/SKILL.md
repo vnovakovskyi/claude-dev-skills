@@ -67,8 +67,9 @@ When the question can be read in very different ways, ask one short question;
 otherwise take the most likely reading and say which one.
 
 Search the knowledge base first, as `../../references/knowledge-base.md` (from
-this skill's base directory) describes: earlier cases and codebase notes often
-hold the access recipe, the dashboard, or a past value of the same number.
+this skill's base directory) describes, its format check included: earlier cases
+and codebase notes often hold the access recipe, the dashboard, or a past value
+of the same number.
 
 ## Step 2 — Choose the sources
 

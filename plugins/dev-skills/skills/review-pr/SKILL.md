@@ -90,10 +90,10 @@ Collect, with read-only `gh` calls:
   inline comments with `gh api repos/<owner>/<repo>/pulls/<n>/comments`.
 
 Then search the knowledge base as `../../references/knowledge-base.md` (from
-this skill's base directory) describes: the pull request's number, the services,
-the ticket, and the error texts the pull request mentions. A plan or research
-that the pull request implements is the best source of its requirements
-(Step 4).
+this skill's base directory) describes, its format check included: the pull
+request's number, the services, the ticket, and the error texts the pull request
+mentions. A plan or research that the pull request implements is the best source
+of its requirements (Step 4).
 
 When the pull request is already merged or closed, say so and ask the user
 whether to review it anyway before you go on.

@@ -35,7 +35,7 @@ first, and search the knowledge base as it describes. Then pick the knowledge
 base and the case as its "Where it lives" and "Which case" describe, or else
 create a case as it describes. Tell the user the docs root, which case you
 continue or created, and why. Below, "the case" means
-`docs/cases/<that slug>/`.
+`<docs root>/cases/<that slug>/`.
 
 ## Hard rules
 

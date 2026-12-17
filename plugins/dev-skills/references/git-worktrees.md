@@ -41,7 +41,7 @@ When you are not sure, it is not yours: ask.
 
    `<clone>` is the clone's absolute path, so the worktree lands next to it,
    not inside it. The short name comes from the ticket key or the subject
-   (`mono-fs-2136`), and the folder must not exist yet. Run every git and
+   (`shop-abc-123`), and the folder must not exist yet. Run every git and
    `gh` command of the task there — `git -C <worktree>`,
    `gh pr view <branch>` — `pr` included: the session's own folder may be
    the shared clone. Or move the session into the worktree when the
@@ -51,8 +51,9 @@ When you are not sure, it is not yours: ask.
    when its tree is clean and no other session may be working there,
    otherwise in a worktree of its own, `<clone>-<short name>-p<N>`.
 4. **An existing branch.** Fetch it, then work in its worktree
-   (`git worktree list`), or add one for it (`git worktree add <path>
-   <branch>`). When it is checked out in a checkout that is not yours, ask.
+   (`git worktree list`), or add one for it
+   (`git worktree add <path> <branch>`). When it is checked out in a
+   checkout that is not yours, ask.
 5. **Tell the user** the worktree's path, the branch, and the base commit.
 6. **Clean up only on a yes.** When the task's last pull request is merged or
    closed, offer to remove each of its worktrees that has no uncommitted

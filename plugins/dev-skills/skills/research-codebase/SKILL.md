@@ -167,8 +167,9 @@ that: the problem, the people, the acceptance criteria, the open questions.
    - Note the commit you read and say in the answer which state it describes.
      Paths in the answer are relative to the repository root, so they hold in
      any checkout.
-5. **Start from what is written.** Search the knowledge base first, as
-   `../../references/knowledge-base.md` (from this skill's base directory)
+5. **Start from what is written.** Search the knowledge base first — the one
+   "Where it lives" in `../../references/knowledge-base.md` (from this skill's
+   base directory) finds, its format check included — as that reference
    describes: its index, codebase notes, and the case cards that name the same
    services or errors. Then the README and the project's own docs. In question
    mode without `save`, make none of the writes the search may call for (such
@@ -260,15 +261,15 @@ After the answer, add one line saying that the user can ask you to save it.
 
 ## Task mode: writing into the case
 
-The research belongs to the case. Write `docs/cases/<case>/codebase.md` (a
-later round: `codebase-<YYYY-MM-DD>-<subject>.md`, the subject in a few
+The research belongs to the case. Write `<docs root>/cases/<case>/codebase.md`
+(a later round: `codebase-<YYYY-MM-DD>-<subject>.md`, the subject in a few
 kebab-case words), in the knowledge base's language, with the headings below.
 Sources follow the format rules of "Saving the answer".
 
 **One fact, one place.** An explanation of how a flow works that another task
-could reuse goes to a `docs/codebase/<topic>.md` note, as "Saving the answer"
-describes, and `codebase.md` links to it. `codebase.md` keeps what is about
-this task.
+could reuse goes to a `<docs root>/codebase/<topic>.md` note, as "Saving the
+answer" describes, and `codebase.md` links to it. `codebase.md` keeps what
+is about this task.
 
 ```md
 # Code research
@@ -350,13 +351,13 @@ Saved answers are personal notes. They live outside every repository's tracked
 files, so they never show up in a diff, and nobody has to add them to a shared
 `.gitignore`.
 
-**Where.** Write `docs/codebase/<topic>.md` in the knowledge base that covers
-the repository you researched, as "Where it lives" in
+**Where.** Write `<docs root>/codebase/<topic>.md` in the knowledge base that
+covers the repository you researched, as "Where it lives" in
 `../../references/knowledge-base.md` describes, never inside the repository
 itself. The reference also says how to keep it out of a repository's changes
-when the docs root is inside one. After writing, rebuild the
-index with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>` as the
-reference describes.
+when the docs root is inside one. After writing, rebuild the index with
+`bash ${CLAUDE_PLUGIN_ROOT}/scripts/reindex.sh <docs root>` as the reference
+describes.
 
 **A question about a task.** When the question turns out to be how to solve a
 ticket or a problem, rather than how the code works, it is task mode: write the

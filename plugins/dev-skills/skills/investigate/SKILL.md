@@ -93,8 +93,8 @@ the user to paste the ticket's text, and do not guess what it says.
 
 ## Output file
 
-Create or update `docs/cases/<case>/investigation.md`, and the case's `case.md`
-(see the reference).
+Create or update `<docs root>/cases/<case>/investigation.md`, and the case's
+`case.md` (see the reference).
 
 Use this structure for `investigation.md`:
 

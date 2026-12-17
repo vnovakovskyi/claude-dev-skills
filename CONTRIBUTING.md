@@ -158,7 +158,9 @@ A release is made by the maintainer:
 
 1. On `dev`, set the new version in both `plugin.json` files, rename
    **Unreleased** in `CHANGELOG.md` to the version and date, and open a new empty
-   **Unreleased**. In `plugins/dev-skills/references/kb-migrations.md`, replace
+   **Unreleased**, and update the compare links at the bottom of the file:
+   `[Unreleased]` compares from the new tag, and the new version gets its own
+   line. In `plugins/dev-skills/references/kb-migrations.md`, replace
    "dev-skills Unreleased" in section titles with the version.
 2. Open a pull request from `dev` into `main`, titled `Release X.Y.Z`.
 3. Merge it **with a merge commit, not a squash**. The two branches then keep a

@@ -20,10 +20,10 @@ so you can read it, correct it, and decide when to move on. `implement` then bui
   `claude` command. If you have only the desktop app, `claude` is not on your
   `PATH`; install it with
   `curl -fsSL https://claude.ai/install.sh | bash`.
-- **The GitHub CLI, for `pr` and `review-pr`.** They open, update, and read
-  pull requests with [`gh`](https://cli.github.com), so they work with GitHub
-  only. Install
-  `gh` and sign in with `gh auth login`. The other skills do not need it.
+- **The GitHub CLI.** `pr` and `review-pr` open, update, and read pull
+  requests with [`gh`](https://cli.github.com), so they work with GitHub only.
+  Other skills use it too, to look up pull requests or check push access.
+  Install `gh` and sign in with `gh auth login`.
 - **`jq`, for the optional gate.** Only `phase-gate` uses it; see
   [Optional: a hard gate](#optional-a-hard-gate).
 
@@ -60,7 +60,12 @@ you update by hand:
 ```bash
 claude plugin marketplace update novakovskyi-dev-skills
 claude plugin update dev-skills@novakovskyi-dev-skills
+claude plugin update phase-gate@novakovskyi-dev-skills
 ```
+
+Update both plugins together when you use the gate: they share one version,
+and the gate reads the knowledge base the way the skills of the same version
+write it.
 
 Then start a new session, or run `/reload-plugins` in an open one. When the
 new version changed the knowledge-base format, the skills say so and stop. Run
@@ -98,7 +103,8 @@ matters in plain words.
 
 ## How to use it
 
-Run Claude Code inside your project:
+Run Claude Code in the folder that holds your repositories (the knowledge base
+and `implement`'s worktrees sit next to them):
 
 ```text
 /dev-skills:investigate <the task in your own words, or a ticket key or link>

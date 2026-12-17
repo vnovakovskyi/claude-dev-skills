@@ -34,7 +34,7 @@ first, and search the knowledge base as it describes: an earlier review or
 design of the same service is the starting point. The output belongs to a case:
 the one the reference's "Which case" finds when the request is part of it, else
 a new case (kind `review` for documenting or reviewing an
-existing model). Below, "the case" means `docs/cases/<slug>/`.
+existing model). Below, "the case" means `<docs root>/cases/<slug>/`.
 
 ## Hard rules
 
@@ -54,7 +54,10 @@ existing model). Below, "the case" means `docs/cases/<slug>/`.
    - Migration/redesign proposal.
 2. Read relevant docs:
    - the case's `case.md`, `investigation*.md`, `codebase*.md`, `plan*.md`, and `architecture.md`, if present.
-3. Inspect source code, schema files, migrations, ORM entities, repositories, queries, DTOs, and API contracts if present.
+3. Inspect source code, schema files, migrations, ORM entities, repositories,
+   queries, DTOs, and API contracts if present: the latest code, read from git
+   objects at `origin/<default>` (or the task's branch) as `research-codebase`
+   reads it, not whatever the local checkout is on.
 4. Identify key entities, relationships, lifecycle rules, constraints, and invariants.
 5. Identify risks: duplication, missing constraints, bad indexes, unclear ownership, leaky abstractions, migration risk, data loss risk.
 6. Propose improvements and migration strategy where needed.
