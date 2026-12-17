@@ -17,3 +17,8 @@ When several checks need a build each (the tests at the head, the merge result,
 the mutations of Step 6), give each its own worktree and run them in the
 background at the same time instead of one after another. Remove every
 worktree afterwards.
+
+A fresh worktree has none of the build's caches. When the build keeps its
+dependency cache inside the working tree, copy or link the cache in first, or
+run the checks one after another in a single worktree: otherwise every
+worktree downloads everything again.

@@ -82,8 +82,11 @@ Collect, with read-only `gh` calls:
 - title, author, state, base and head branches, head commit, draft state,
   size, labels, and the description (`gh pr view <n> --json ...`);
 - the commits (`git log <base>..<head>`), and the ticket they and the
-  description link to. Read the ticket when this session has a tool for the
-  tracker; otherwise say in the result that it was not read;
+  description link to. Read the ticket whenever this session can reach the
+  tracker — a tool, a connector, or a command-line client; look for one before
+  you say there is none. Read it as `references/ticket.md` describes: its
+  comments, its parent, and what it links to, not only the description. When
+  it could not be read, the result says so where the user sees it;
 - the changed files (`gh pr diff <n> --name-only`, and `git diff --stat`);
 - the CI checks (`gh pr checks <n>`): what ran, what passed, what was skipped;
 - every review and comment: `gh pr view <n> --json reviews,comments` and the
@@ -161,13 +164,15 @@ the merge result as `references/merge-result.md` describes.
 
 ## Step 3 — Read the repository's rules
 
-Look for review instructions and conventions in the repository, read at the
-tip of the base branch: `.github/copilot-instructions.md`,
+Look for review instructions and conventions in the repository, read at the tip
+of the base branch: `.github/copilot-instructions.md`,
 `.github/instructions/*.md`, `CLAUDE.md`, `AGENTS.md`, `REVIEW.md`,
-`CONTRIBUTING.md`, and the README of the changed service. When the pull request
-changes them, say so, and review against the base's version. Take from them the
-checklist, the severity levels and how they are named, the output format, and
-what not to flag. Without such rules, use the levels in Step 8.
+`CONTRIBUTING.md`, the review skills the repository keeps
+(`.github/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md`), and the README of
+the changed service. When the pull request changes them, say so, and review
+against the base's version. Take from them the checklist, the severity levels
+and how they are named, the output format, and what not to flag. Without such
+rules, use the levels in Step 8.
 
 Find out how the repository runs its tests before you need to: the knowledge
 base (`docs/codebase/`, the lessons of earlier cases) first, then the
@@ -202,9 +207,16 @@ those lines in, you have not read enough to review the change: read on before
 Step 5. A question from the user about how the change works is a sign this part
 was too thin: answer it, and review again what the answer brings up.
 
-Then list the **requirements** — what the change must do, from the ticket, its
-acceptance criteria, the plan, and the description — because Step 6 traces
-every one of them to a test.
+**Check the premise.** When the task or the change rests on a fact about the
+running system or its data — a state that occurs, what a flag means, a field
+that something writes — check that fact with one read-only look
+(`references/measuring.md`) before you build a finding on it. A rule that
+guards a state that never occurs is a finding about the task, not the code.
+
+Then list the **requirements** — what the change must do, from the ticket
+(`references/ticket.md`), the plan, and the description — because Step 6
+traces every one of them to a test. For each item of the ticket say where it
+is: in this pull request, in another one, or left out.
 
 Then list the **claims** the description makes, because each one is something
 to check against the code:
@@ -213,7 +225,9 @@ to check against the code:
 - numbers: limits, sizes, counts, timings;
 - impact: "service Z needs no change", "no migration needed";
 - rollout and recovery: release order, data backfills, "after the release,
-  re-run X", feature flags, rollback.
+  re-run X", feature flags, rollback;
+- scope: "out of scope", "left out on purpose", "in a follow-up". Each is
+  checked against the ticket, like any other claim.
 
 A rollout or recovery step that the new code makes impossible is one of the
 most expensive mistakes a review can catch, and the diff does not show it.
@@ -242,6 +256,12 @@ Go through the change along these lines. Skip the ones that do not apply.
    personal data in logs.
 7. **Description against code.** Each claim from Step 4: true, false, or not
    checkable from here.
+8. **Design and upkeep.** Is this the simplest change that does the task?
+   Search the repository for what the change duplicates: logic, constants, or
+   types it repeats within itself or that already exist; the same code added
+   in two places that will drift apart; a new pattern where the repository has
+   an established one; the conventions its rules name for this kind of code
+   (Step 3). Not naming or formatting taste.
 
 **Checklists by kind of change.** When the change is a cache, a migration, a
 message producer or consumer, an endpoint, a call to an external service, a
@@ -249,9 +269,11 @@ dependency or framework upgrade, a timeout or other tuning value, an alert or
 monitoring rule, or a build or CI change, go through its list in
 `references/checklists.md` as well, against the paths and inputs from Step 4.
 
-**Size the work.** A pull request you can read in one pass: review it yourself.
-A large one: split it across subagents as `references/subagent-brief.md`
-describes.
+**Size the work by what can go wrong, not only by length**, as
+`references/depth.md` describes: a change with no logic of its own gets a
+short review, an ordinary one this skill as written, and a risky or large one
+a second, independent pass or a split across subagents
+(`references/subagent-brief.md`). Tell the user in one line which you chose.
 
 Write down every candidate finding with its file and line as you go. Do not
 filter yet.
@@ -313,6 +335,16 @@ if the task were done wrong.
    changes, at least one test goes through the real server with what real
    clients send.
 
+7. **The result is looked at, not only the code.** When the change alters
+   what someone sees or uses — a ranking, a report, a list, an alert, a
+   rendered page, the output of a migration — run it on real or realistic data
+   when this session can: where the change is deployed, else built locally
+   and fed through the real code path with data shaped like production's
+   (`references/measuring.md`). Compare what comes out with what the task
+   expects, the ticket's own examples first. A claim checked only by reading
+   is "true in the code". The verdict says what you looked at: real data,
+   made-up data, or nothing.
+
 Also check that the tests are deterministic: no dependence on the clock,
 randomness, the order of a set or map, the network, or another test's state.
 
@@ -335,7 +367,11 @@ For each candidate, try to prove it wrong before you keep it:
   drop it.
 
 Do the same with every point already raised on the pull request: agree,
-disagree, or add what it missed, each with evidence.
+disagree, or add what it missed, each with evidence. Disagreeing costs more
+than agreeing when you are wrong: the author drops a fix on your word. A
+"disagree" needs the evidence of a finding. One that holds only for today's
+versions, flags, or sizes is not a refutation: say which ordinary change makes
+the point true, and suggest the cheap guard now.
 
 **What you suggest is checked the same way.** A suggested fix is code the
 author will merge on your word, and a wrong one is worse than none:
@@ -347,6 +383,8 @@ author will merge on your word, and a wrong one is worse than none:
   "A timeout, limit, or other tuning value").
 - A number you suggest says where it comes from: a measurement, a documented
   default, the library's source. Never a round guess.
+- A fix must not copy what already exists: when the code it needs is
+  elsewhere in the repository, the suggestion is to share it, and says where.
 - When one cheap run settles it, apply the fix in the temporary worktree and
   run the tests and the path it touches. Say in the suggestion what you
   checked, and which path you could not.
@@ -361,12 +399,14 @@ points you did not check.
 
 ## Step 8 — Save the review, and give a short summary
 
-**First check the head again** (`gh pr view <n> --json headRefOid`) and the CI
-checks. When the head moved while you reviewed, a force-push included, read the
-difference between the commit you reviewed and the new head, re-check every
-finding and claim it touches, print the excerpts again at the new head, and say
-that the head changed and what the difference was. When the user asks for the
-results later, check the head again before you give them.
+**First check the head again** (`gh pr view <n> --json headRefOid`), the CI
+checks, and the reviews and comments: people comment while a review runs, and a
+point raised meanwhile is marked as already raised. When the head moved while
+you reviewed, a force-push included, read the difference between the commit you
+reviewed and the new head, re-check every finding and claim it touches, print
+the excerpts again at the new head, and say that the head changed and what the
+difference was. When the user asks for the results later, check the head again
+before you give them.
 
 Sort the findings by severity, most severe first. Use the repository's levels
 when it has them; otherwise:
@@ -378,6 +418,11 @@ when it has them; otherwise:
   missing test for the core requirement, a test that would not fail if the task
   were done wrong, a misleading log or error.
 - **Minor** — worth saying, fine to skip.
+
+Severity follows what happens when the finding is left, not the size of the
+fix or where the fix belongs. A gap in access control that the change adds is
+at least Important, also when its fix goes to a ticket of its own; a finding
+whose fix changes the design is not Minor.
 
 **The review file** holds the whole review, in the knowledge base's language.
 Write it in the shape `references/review-file.md` gives, with an unedited
@@ -410,7 +455,7 @@ identifiers, severity names, and the verdicts CONFIRMED and PLAUSIBLE as they
 are. No excerpts and no draft comments in the chat: they are in the file.
 
 ```md
-**Pull request:** <link> — <title>. Reviewed at `<short sha>`<; the head moved: what changed>.
+**Pull request:** <link> — <title>. Reviewed at `<short sha>`<; the head moved: what changed>. Depth: <light | standard | deep> — <why, in a few words>.
 
 **Verdict:** one line.
 
@@ -422,7 +467,7 @@ are. No excerpts and no draft comments in the chat: they are in the file.
 
 **Tests:** one line — what proves the core requirement, what you broke to check it, what is missing.
 
-**Worth knowing:** at most three lines — a false claim in the description, a risk to rollout, a base-branch conflict, a ticket not read. Leave it out when there is nothing.
+**Worth knowing:** at most four lines, the most important first — a false claim in the description, a ticket item the pull request leaves out, a risk to rollout, a base-branch conflict, a ticket not read, a result not looked at. Leave it out when there is nothing.
 
 **Full review:** <path to the review file> — excerpts, evidence, and draft comments (fixes on the user's own pull request).
 ```
@@ -440,7 +485,9 @@ own pull request, which to fix. Do not post anything in this step.
 - [ ] Every finding has a file and line, a concrete failure case, and a verdict; its cited lines were reopened at the current head, and its excerpt in the file comes unedited from `scripts/excerpt.sh`.
 - [ ] Every suggested fix was checked on every path that uses what it changes, and every number in it has a source; every "Checked and fine" line has evidence.
 - [ ] Every requirement is mapped to a test, and the core requirement was broken to see the tests fail — or the file says why not.
-- [ ] Every claim of the description, rollout and recovery included, is checked or listed as not checked; points already raised are marked as such; problems that predate the pull request are outside the findings.
+- [ ] The ticket was read with its comments and parent, or the summary says it was not; every item of it is placed (here, elsewhere, left out), and every scope cut in the description was compared with it.
+- [ ] Every claim of the description, rollout and recovery included, is checked or listed as not checked; points already raised are marked as such, and each one you disagree with has a finding's evidence or a guard; problems that predate the pull request are outside the findings.
+- [ ] A changed result was looked at on real or realistic data, or the verdict says it was not; a risky or large change got its second pass (`references/depth.md`).
 - [ ] A number from a running system was measured read-only, or the finding names the measurement that would settle it.
 - [ ] The review file is in the knowledge base's language and saved, the card updated, and the index rebuilt; the chat has only the short summary, in the chat language; draft comments are in the pull request's language and mention no tool.
 

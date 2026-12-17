@@ -19,7 +19,10 @@ Only with the wording the user approved:
    GitHub allows one; if there is one, stop and tell the user.
 3. Check the head again (`gh pr view <n> --json headRefOid`). When it moved
    since the review, re-check the chosen findings and their lines at the new
-   head first, and tell the user what changed.
+   head first, and tell the user what changed. Check the base branch as well
+   (Step 2 of the skill): when it gained commits in the changed modules since
+   the review, tell the user — the checks on the pull request did not run
+   against them.
 4. Create one pending review on the head commit. Leave out `event`, so the
    review stays pending:
 

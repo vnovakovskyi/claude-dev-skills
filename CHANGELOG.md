@@ -54,6 +54,19 @@ To see which version you have installed, run `claude plugin list`.
 
 ### Changed
 
+- `review-pr` reads the ticket whole — its comments, its parent, and what it
+  links to — places every item of it (in this pull request, elsewhere, or left
+  out), and compares the description's "out of scope" lines with it
+  (`skills/review-pr/references/ticket.md`).
+- `review-pr` picks a depth by what can go wrong: a short review for a change
+  with no logic of its own, and a second, independent pass for a risky or
+  large one (`skills/review-pr/references/depth.md`).
+- `review-pr` looks at a changed result on real or realistic data, checks the
+  premise a task rests on, and asks of a change whether it duplicates what the
+  repository already has or departs from its conventions.
+- `review-pr` needs a finding's evidence to disagree with a point someone else
+  raised, re-reads the comments before it gives the result, and rates a
+  finding by what happens when it is left.
 - `review-pr` checks the fixes it suggests the way it checks findings: on every
   path that uses what the fix changes, with a source for every number in it,
   and with a cheap guard when a point it sets aside will hold after an ordinary

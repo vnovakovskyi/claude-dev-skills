@@ -74,6 +74,14 @@ submitting:
   claude --plugin-dir /path/to/claude-dev-skills/plugins/dev-skills
   ```
 
+- **`review-pr`:** a change to it is tested against a known miss, not only on
+  a fresh pull request. Keep a list of the problems earlier reviews did not
+  catch — the pull request, the commit that was reviewed, and what should have
+  been found — in your own knowledge base, not in this repository. Run the
+  changed skill at such a commit with an empty knowledge base, so the earlier
+  review cannot be read, and with writes to the pull request forbidden. Say in
+  the PR which misses it now finds and which it still does not.
+
 - **Phase gate (`plugins/phase-gate/scripts/gate.sh`):** run its tests. They
   exercise every case the gate must allow or block — approval by branch, the
   registry, symlinked paths, shell commands from the folder that holds the
