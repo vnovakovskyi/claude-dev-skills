@@ -17,9 +17,13 @@ pull request again:
 4. Re-check every finding of the previous round at the new head: **fixed**,
    **still open**, **answered** (with who answered and whether the answer
    holds), or **obsolete**. A fix is checked like any new code, its tests by
-   Step 6.
+   Step 6. That holds most of all for a fix this review suggested: it is the
+   code nobody has doubted yet. Check it on every path as Step 7 asks, and do
+   not carry it into "Checked and fine" on the strength of the earlier round.
 5. Review the delta by Steps 5–7. Re-check the claims the delta or the new
-   description touches, and say that the rest are unchanged.
+   description touches, and say that the rest are unchanged. Read the ticket
+   again when the earlier round did not, or when it changed since
+   (`ticket.md`).
 6. Go through every list in `checklists.md` that matches the pull request,
    over the whole pull request and not only the delta. A question an earlier
    round did not ask is asked now, on code that did not change too. In the
@@ -28,7 +32,8 @@ pull request again:
    changed the same modules.
 
 Do a full pass instead when the delta touches most of the pull request, or the
-user asks for one.
+user asks for one. On a deep change (`depth.md`), a large delta gets the
+second, independent pass again.
 
 With no delta (same head, nothing new said), a request to review again means
 going deeper: Step 4 again in full, then Steps 5–7 on what the previous round

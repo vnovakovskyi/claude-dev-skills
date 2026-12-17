@@ -112,6 +112,13 @@ touch. The risk the description names is one item on this list, not its edge.
 - **Before and after.** When the pull request compares the old and new
   versions, check that the comparison used those real requests, not only the
   unauthenticated or error paths.
+- **Where the new versions come from.** For a refresh that takes whatever is
+  newest: how old each new release is (the registry's publish time against
+  the commit time), whether install scripts run, and whether anything delays
+  fresh releases. A version a few hours old has not been seen by anyone yet.
+- **What proves it.** Which check on the pull request installs from the new
+  lockfile, and which one builds the artifact that ships. Unit tests and lint
+  do neither; when no check does, that is the finding.
 
 ## A timeout, limit, or other tuning value
 

@@ -13,6 +13,10 @@ The review file holds the whole review in this shape:
 
 **How it works:** 3–6 lines from Step 4: what the result depends on, where it comes from, which paths reach the changed code, and the life of the data.
 
+**Ticket:** <key> — what was read (description, comments, parent, attachments), or why it was not. Items of it that are not in this pull request, and where they are. Leave the line out when there is no ticket.
+
+**Depth:** light | standard | deep, and why; for deep, which passes ran (`depth.md`).
+
 **CI:** what passed, what was skipped, what you ran yourself. The base branch: commits since the merge base that touch the same code, and whether it merges cleanly.
 
 **Already on the pull request:** who reviewed and what they raised, in one line each.
@@ -45,6 +49,7 @@ The review file holds the whole review in this shape:
 
 - Where the expected values come from.
 - What you broke to check the tests fail, and how they failed — or why you could not.
+- What you ran on real or realistic data to look at the result, and what came out — or why you could not.
 
 ### Description claims
 - <claim> — true | false | not checked, with the source.
@@ -55,8 +60,15 @@ The review file holds the whole review in this shape:
 ### Checked and fine
 - What you looked at and found correct, one line each.
 
+### Not checked
+- What this review did not cover and what would settle it, one line each.
+
 **Prior work:** cases from the knowledge base, or "none found".
 ```
+
+A light review (`depth.md`) keeps the header lines, the findings, the
+claims, and "Not checked", and leaves out any section that would hold
+nothing.
 
 Print the code of every finding with `scripts/excerpt.sh`, run as Step 8 of
 the skill shows.
