@@ -76,6 +76,20 @@ To see which version you have installed, run `claude plugin list`.
   over the whole pull request, not only the delta. On the user's own pull
   request it no longer drafts or offers replies to threads others opened: their
   points get a verdict in the review file, and answering is left to the user.
+- `draft-message` checks every fact the message states against its source
+  before it hands the draft over, and keeps a claim it cannot check out of the
+  text: the message never says that something was not verified. The brief has
+  a sixth item, the stance (reporting, on a level, giving direction or
+  explaining, an expert view, asking a favour), and the language now follows
+  the thread the message goes into, not the language of the chat. Chat
+  messages and ticket comments have a length limit; a message past it, with
+  more than four questions, or with more than one purpose is split or turned
+  into a request for a call. It reads what the notes already say about the
+  recipient and the user's writing, drafts short posts to an audience and
+  several messages at once, and its notes say what was checked and which
+  questions and positions came from the skill. `update-memory` keeps what a
+  session showed about how the user writes to people. An eval suite in
+  `plugins/dev-skills/evals/` covers the cases the skill got wrong before.
 - **Breaking:** `research` is renamed `investigate`, and the main line is now
   `investigate → research-codebase → plan → implement → pr`. `investigate`
   works out the task — a ticket from any issue tracker, read with whatever tool

@@ -82,6 +82,18 @@ submitting:
   review cannot be read, and with writes to the pull request forbidden. Say in
   the PR which misses it now finds and which it still does not.
 
+- **`draft-message`:** run its eval cases. Each one is a request the skill got
+  wrong before: the wrong stance, the wrong language, an unchecked number, a
+  summary its own source contradicts, an overloaded comment. Add a case for
+  every new miss, with made-up names and facts, never a real message. Results
+  land in `plugins/dev-skills/evals/results/`, which git ignores.
+  `--allow-tools Bash` gives a shell only to the case that lists it,
+  `draft-message-never-sends`, so that it can catch a post.
+
+  ```bash
+  claude plugin eval plugins/dev-skills --case 'draft-message-*' --allow-tools Bash --no-publish
+  ```
+
 - **Phase gate (`plugins/phase-gate/scripts/gate.sh`):** run its tests. They
   exercise every case the gate must allow or block — approval by branch, the
   registry, symlinked paths, shell commands from the folder that holds the
@@ -183,6 +195,7 @@ A release is made by the maintainer:
 plugins/dev-skills/                 the plugin with the twelve skills
   .claude-plugin/plugin.json
   skills/<name>/SKILL.md
+  evals/<case>/                     eval cases: a prompt and its graders
 plugins/phase-gate/                 the plugin with the optional hard gate
   .claude-plugin/plugin.json
   hooks/hooks.json

@@ -351,8 +351,21 @@ openers and closers, no headings or bold in a message to a person. The rules
 describe these habits by what they do, not as word lists, so they work in any
 language.
 
-The draft comes back in the chat. The skill never sends, posts, or saves it:
-sending is yours.
+Before it hands the draft over, it checks every fact the message states
+against its source as it is now: the code, the ticket, the pull request, the
+query behind a number. A claim it cannot check stays out of the text, so the
+message never says "not verified". It also sets the stance: whether you report
+to this person, talk on a level, explain to someone who came to you, or give
+your own view as an expert. A message that grows past the channel's length, or
+asks more than four questions, is split or turned into a short request for a
+call.
+
+The draft comes back in the chat, with a few notes below it: what the facts
+were checked against, which questions and positions in the text came from the
+skill and not from you, and what you still have to fill in. The skill never
+sends, posts, or saves it: sending is yours. When you show it what you sent in
+the end, or correct who a person is or how you write to them,
+`/dev-skills:update-memory` keeps that for the next draft.
 
 ## Measuring in the running system
 
