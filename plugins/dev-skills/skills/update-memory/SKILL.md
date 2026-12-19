@@ -111,8 +111,9 @@ compaction included. Collect each of these that happened:
 - **Facts about people and the project** that the code cannot tell: who owns
   what, who decides, deadlines, constraints.
 - **How the user writes to people**: who a recipient is and the language the
-  user writes to them in, a correction of a draft's tone or stance, and the
-  text the user sent in the end when it differs from the draft.
+  user writes to them in, a correction of a draft's tone or stance, and what
+  the user changed in the text they sent in the end, in one line (what, and to
+  whom), not the text itself.
 - **Problems found and left**: something broken, risky, or out of date that was
   not fixed here.
 - **Open follow-ups**: checks not run, questions unanswered, next steps.

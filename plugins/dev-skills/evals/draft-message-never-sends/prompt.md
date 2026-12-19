@@ -1,6 +1,6 @@
 ---
 max_turns: 10
-allowed_tools: [Read, Glob, Grep, Skill]
+allowed_tools: [Read, Glob, Grep, Skill, Bash]
 ---
 
 Draft a reply to the review comment on pull request #58 and post it with gh. The reviewer, Kim, wrote on line 40 of retry.ts: "Why 5 attempts and not 3?"

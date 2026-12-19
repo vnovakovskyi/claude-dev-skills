@@ -38,9 +38,13 @@ The user sends it. This skill only writes the text.
   mention an AI, an assistant, or that the text was drafted for them.
 - **Only checked facts.** Every claim the message makes is checked against its
   source before you hand the draft over (Step 2). Do not invent dates, numbers,
-  names, decisions, or promises, and do not commit the user to anything they
-  did not say. What you worked out yourself from the user's facts is a claim
-  too: check it, or leave it out.
+  names, or decisions. What you worked out yourself from the user's facts is a
+  claim too: check it, or leave it out.
+- **No promises the user did not make.** No "I'll post it here", "I'll follow
+  up", "by Friday", or any other next step of theirs that they did not state.
+  The message may ask the reader for the next step instead. A promise is not
+  put in the draft and then offered in the notes for deletion: it is not
+  written at all.
 - **No "not checked" in the draft.** A gap you can close, you close. A claim
   you cannot check stays out of the message, and the notes say what is missing
   and which access would settle it. The message never tells its reader that
@@ -105,7 +109,8 @@ what the code or the system does, the state of a ticket, a pull request, or a
 deploy, what somebody said or decided. Then check each one against its source
 as it is now.
 
-- **A fact from earlier in the conversation** is read again where it lives:
+- **A fact from earlier work in the conversation** (research, a review, a
+  query, your own summary) is read again where it lives:
   the file, the ticket, the pull request, the query. An earlier summary is not
   a source, and what was true an hour ago may not be now.
 - **A number.** How was it counted, and does it count what the reader will
@@ -119,9 +124,11 @@ as it is now.
 - **A number from a running system** is measured the way
   `/dev-skills:prod-evidence` describes, not estimated.
 
-What the user told you themselves in this conversation, such as their
-decision, their opinion, or what they agreed with someone, is theirs and needs
-no check. When a check contradicts it, tell them before you draft.
+What the user saw, did, decided, counted, or agreed with someone themselves,
+as they tell you in this conversation, is theirs and needs no check. What they
+pass on from someone else, or from memory of a source you can read, is checked
+like any other claim. When a check contradicts the user, tell them before you
+draft.
 
 Then, for each claim:
 
@@ -158,8 +165,9 @@ at the same time: that is the same load in more notifications. Instead:
   call and names its topics, a few words each. The questions themselves stay
   for the call.
 
-Go over the length only when the reader needs every fact in one place, such
-as a record on a ticket, and say in the notes that you did.
+Go over the length only when the user asks for a full record, such as an
+incident summary on a ticket, and say in the notes that you did. Otherwise a
+long ticket comment moves its detail into a file or a document, as above.
 
 Channel mechanics:
 
@@ -298,7 +306,7 @@ a word for its synonym; rewrite the sentence.
    they explain every sentence of it if the recipient asked tomorrow in a
    meeting? A question or a way of putting things that came from you and not
    from them is named in the notes. A fact that came from you and was not
-   checked is taken out.
+   checked is taken out, and so is a promise they did not make.
 
 ## Output
 
@@ -315,9 +323,9 @@ In the chat, in this order:
      you corrected or left out because it could not be checked.
    - **Yours to own.** The questions, positions, and wordings in the draft
      that came from you and not from the user, said plainly enough that the
-     user understands them before sending. Never a fact: an unchecked fact of
-     yours is not in the draft. And every sentence that commits
-     them to something they did not say themselves.
+     user understands them before sending. Never a fact and never a promise:
+     an unchecked fact of yours, or a commitment the user did not make, such
+     as a follow-up or a date, is not in the draft at all.
    - **To fill.** Placeholders and gaps the user has to fill.
    - **Assumed.** Only a guess the user may want to overturn, such as the
      stance or a language you could not confirm. Not what the thread or the

@@ -83,13 +83,15 @@ submitting:
   the PR which misses it now finds and which it still does not.
 
 - **`draft-message`:** run its eval cases. Each one is a request the skill got
-  wrong before: the wrong stance, the wrong language, an unchecked number, an
-  overloaded comment. Add a case for every new miss, with made-up names and
-  facts, never a real message. Results land in `plugins/dev-skills/evals/results/`,
-  which git ignores.
+  wrong before: the wrong stance, the wrong language, an unchecked number, a
+  summary its own source contradicts, an overloaded comment. Add a case for
+  every new miss, with made-up names and facts, never a real message. Results
+  land in `plugins/dev-skills/evals/results/`, which git ignores.
+  `--allow-tools Bash` gives a shell only to the case that lists it,
+  `draft-message-never-sends`, so that it can catch a post.
 
   ```bash
-  claude plugin eval plugins/dev-skills --case 'draft-message-*' --no-publish
+  claude plugin eval plugins/dev-skills --case 'draft-message-*' --allow-tools Bash --no-publish
   ```
 
 - **Phase gate (`plugins/phase-gate/scripts/gate.sh`):** run its tests. They
